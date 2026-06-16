@@ -2,7 +2,7 @@
 # shellcheck disable=SC1091,SC2154
 
 ## This is the unypkg base system build script - stage 1
-## Created by michacassola mich@casso.la
+## Created by Micha Cassola mich@casso.la
 ######################################################################################################################
 ######################################################################################################################
 # Run as root on Ubuntu LTS
