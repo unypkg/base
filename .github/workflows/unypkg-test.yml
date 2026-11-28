@@ -34,6 +34,14 @@ on:
         description: "Branch/ref of unypkg/unypkg to use for test build"
         type: string
         default: "test"
+      toolchain_source:
+        description: "Toolchain version source for glibc/binutils/gcc"
+        type: choice
+        options:
+          - "stable-lfs"
+          - "trunk-lfs"
+          - "pinned"
+        default: "stable-lfs"
 
 env:
   UNY_AUTO_PAT: ${{ secrets.UNY_AUTO_PAT }}
@@ -46,6 +54,7 @@ env:
   UNY_ARCHIVE_FORMAT: ${{ inputs.archive_format }}
   UNY_PUBLISH_RELEASE: ${{ inputs.publish_test_release && 'yes' || 'no' }}
   UNY_UNYPKG_REF: ${{ inputs.unypkg_ref }}
+  UNY_TOOLCHAIN_SOURCE: ${{ inputs.toolchain_source }}
 
 jobs:
   build-stage-1:

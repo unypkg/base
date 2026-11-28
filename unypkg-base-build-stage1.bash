@@ -40,6 +40,7 @@ export UNY_ARCHIVE_FORMAT="${UNY_ARCHIVE_FORMAT:-zst}"
 export UNY_RUN_TESTS="${UNY_RUN_TESTS:-no}"
 export UNY_PUBLISH_RELEASE="${UNY_PUBLISH_RELEASE:-yes}"
 export UNY_UNYPKG_REF="${UNY_UNYPKG_REF:-test}"
+export UNY_TOOLCHAIN_SOURCE="${UNY_TOOLCHAIN_SOURCE:-stable-lfs}"
 
 apt update && apt install -y gcc g++ gperf bison flex texinfo help2man make libncurses5-dev \
     python3-dev autoconf automake libtool libtool-bin gawk curl bzip2 xz-utils unzip zstd \
@@ -140,13 +141,19 @@ EOF
 
 cd "$UNY"/sources || exit
 
+uny_resolve_lfs_toolchain "$UNY_TOOLCHAIN_SOURCE" || echo "Warning: LFS toolchain lookup failed, falling back to upstream defaults"
+
 ######################################################################################################################
 ######################################################################################################################
 
 ######################################################################################################################
 ### glibc
 pkgname="glibc"
-pkggit="https://sourceware.org/git/glibc.git refs/heads/release/*/master"
+if [[ -n "${LFS_GLIBC_VER:-}" ]] && git ls-remote --exit-code --heads https://sourceware.org/git/glibc.git "refs/heads/release/${LFS_GLIBC_VER}/master" >/dev/null 2>&1; then
+    pkggit="https://sourceware.org/git/glibc.git refs/heads/release/${LFS_GLIBC_VER}/master"
+else
+    pkggit="https://sourceware.org/git/glibc.git refs/heads/release/*/master"
+fi
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -164,7 +171,11 @@ wget https://data.iana.org/time-zones/releases/"$newesttimedatafile"
 ######################################################################################################################
 ### Binutils
 pkgname="binutils"
-pkggit="https://sourceware.org/git/binutils-gdb.git refs/heads/binutils-$(git ls-remote --refs --sort="v:refname" https://sourceware.org/git/binutils-gdb.git refs/tags/binutils-[0-9_]* | tail -n 1 | grep -Eo "[0-9_]*" | tail -n 1 | grep -Eo "[0-9]_[0-9]*")-branch"
+if [[ -n "${LFS_BINUTILS_VER:-}" ]] && git ls-remote --exit-code --heads https://sourceware.org/git/binutils-gdb.git "refs/heads/binutils-${LFS_BINUTILS_VER//./_}-branch" >/dev/null 2>&1; then
+    pkggit="https://sourceware.org/git/binutils-gdb.git refs/heads/binutils-${LFS_BINUTILS_VER//./_}-branch"
+else
+    pkggit="https://sourceware.org/git/binutils-gdb.git refs/heads/binutils-$(git ls-remote --refs --sort="v:refname" https://sourceware.org/git/binutils-gdb.git refs/tags/binutils-[0-9_]* | tail -n 1 | grep -Eo "[0-9_]*" | tail -n 1 | grep -Eo "[0-9]_[0-9]*")-branch"
+fi
 gitdepth="--depth=25"
 
 ### Get version info from git remote
@@ -185,16 +196,26 @@ archiving_source
 ######################################################################################################################
 ### GCC + GCC-Shared
 pkgname="gcc"
-pkggit="https://gcc.gnu.org/git/gcc.git refs/tags/releases/gcc-13.2.0"
+if [[ -n "${LFS_GCC_VER:-}" ]]; then
+    gcc_major="${LFS_GCC_VER%%.*}"
+    pkggit="https://gcc.gnu.org/git/gcc.git refs/tags/releases/gcc-${gcc_major}.*"
+    # shellcheck disable=SC2086
+    latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "releases/gcc-${gcc_major}\.[0-9]+\.[0-9]+$" | tail --lines=1)"
+    if [[ -z "$latest_head" ]]; then
+        pkggit="https://gcc.gnu.org/git/gcc.git refs/tags/releases/gcc-${LFS_GCC_VER}"
+        # shellcheck disable=SC2086
+        latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | tail --lines=1)"
+    fi
+else
+    pkggit="https://gcc.gnu.org/git/gcc.git refs/tags/releases/gcc-13.2.0"
+    # shellcheck disable=SC2086
+    latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | tail --lines=1)"
+fi
 gitdepth="--depth=1"
 
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | tail --lines=1)"
-# shellcheck disable=SC2086
-#latest_ver="$(git ls-remote --refs --sort="v:refname" $pkggit | grep -oE "gcc-[^0-9]*(([0-9]+\.)*[0-9]+)" | sed "s|gcc-||" | sort -n | tail -n 1)"
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=4 | sed "s|gcc-||")"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
+pkggit="https://gcc.gnu.org/git/gcc.git refs/tags/releases/gcc-${latest_ver}"
 
 repo_clone_version_archive
 
