@@ -71,6 +71,25 @@ fi
 ### unypkg functions
 source /uny/git/unypkg/fn
 
+# Prevent 15-minute wget read stalls and route ftp.gnu.org through ftpmirror.gnu.org
+wget() {
+    local -a args=()
+    local arg
+    for arg in "$@"; do
+        if [[ "$arg" == https://ftp.gnu.org/gnu/* ]]; then
+            args+=("${arg/https:\/\/ftp.gnu.org\/gnu\//https:\/\/ftpmirror.gnu.org\/gnu\/}")
+        else
+            args+=("$arg")
+        fi
+    done
+    command wget --prefer-family=IPv4 --connect-timeout=15 --read-timeout=30 --tries=5 --retry-connrefused "${args[@]}" ||
+        command wget --prefer-family=IPv4 --connect-timeout=15 --read-timeout=30 --tries=3 "$@"
+}
+
+curl() {
+    command curl -4 --connect-timeout 15 --speed-time 30 --speed-limit 1024 --retry 4 --retry-delay 2 "$@"
+}
+
 uny_build_date
 uny_auto_github_conf
 
