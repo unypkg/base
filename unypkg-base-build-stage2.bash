@@ -40,7 +40,7 @@ export UNY_TEST_REPO="${UNY_TEST_REPO:-unypkg/base-test}"
 export UNY_ARCHIVE_FORMAT="${UNY_ARCHIVE_FORMAT:-zst}"
 export UNY_RUN_TESTS="${UNY_RUN_TESTS:-no}"
 export UNY_PUBLISH_RELEASE="${UNY_PUBLISH_RELEASE:-yes}"
-export UNY_UNYPKG_REF="${UNY_UNYPKG_REF:-v2-test}"
+export UNY_UNYPKG_REF="${UNY_UNYPKG_REF:-test}"
 
 set -xv
 
@@ -1938,7 +1938,7 @@ sort -u "$UNY"/ver/manifest -o "$UNY"/ver/manifest
 uny_materialize_generation "${uny_snapshot_ver}-0" "$UNY/ver/manifest" "$UNY/ver/local"
 
 # Verify inside chroot that all binaries in /uny/nux/bin and /uny/pkg/*/* resolve without broken links or missing libs
-verify_report="${UNY_ARTIFACT_DIR:-/tmp/uny-artifacts}/v2-verify-${uny_snapshot_ver}.txt"
+verify_report="${UNY_ARTIFACT_DIR:-/tmp/uny-artifacts}/verify-${uny_snapshot_ver}.txt"
 mkdir -p "$(dirname "$verify_report")"
 unyc <<'EOFUNY_VERIFY' >"$verify_report" 2>&1 || verify_rc=$?
 /uny/pkg/unypkg/bin/unyp status

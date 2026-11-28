@@ -39,7 +39,7 @@ export UNY_CHECK_NEWER="${UNY_CHECK_NEWER:-no}"
 export UNY_ARCHIVE_FORMAT="${UNY_ARCHIVE_FORMAT:-zst}"
 export UNY_RUN_TESTS="${UNY_RUN_TESTS:-no}"
 export UNY_PUBLISH_RELEASE="${UNY_PUBLISH_RELEASE:-yes}"
-export UNY_UNYPKG_REF="${UNY_UNYPKG_REF:-v2-test}"
+export UNY_UNYPKG_REF="${UNY_UNYPKG_REF:-test}"
 
 apt update && apt install -y gcc g++ gperf bison flex texinfo help2man make libncurses5-dev \
     python3-dev autoconf automake libtool libtool-bin gawk curl bzip2 xz-utils unzip zstd \

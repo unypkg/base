@@ -1,4 +1,4 @@
-name: Test unypkg v2 Base Build (Isolated)
+name: Test unypkg Base Build (Isolated)
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ on:
       unypkg_ref:
         description: "Branch/ref of unypkg/unypkg to use for test build"
         type: string
-        default: "v2-test"
+        default: "test"
 
 env:
   UNY_AUTO_PAT: ${{ secrets.UNY_AUTO_PAT }}
@@ -102,7 +102,7 @@ jobs:
           name: stage1-test-rootfs
           path: _stage1
 
-      - name: Run Stage 2 (v2 layout + isolated test mode)
+      - name: Run Stage 2 (isolated test mode)
         run: |
           mkdir -p "$PWD/artifacts"
           STAGE1_ARCHIVE=""
@@ -120,6 +120,6 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: base-v2-test-outputs
+          name: base-test-outputs
           path: artifacts/*
           retention-days: 14
