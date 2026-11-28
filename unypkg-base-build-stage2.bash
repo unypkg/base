@@ -121,6 +121,12 @@ else
     rm "$stage1_filename"
 fi
 
+if [[ -n "${UNY_SOURCES_DIR:-}" && -d "$UNY_SOURCES_DIR" ]]; then
+    echo "Populating $UNY/sources from $UNY_SOURCES_DIR"
+    mkdir -p "$UNY/sources"
+    cp -a "$UNY_SOURCES_DIR"/* "$UNY/sources/"
+fi
+
 # Refresh v2 unypkg scripts and chroot links on top of extracted stage1
 mkdir -p /uny/pkg/unypkg /uny/etc /uny/build /uny/ver
 ln -sfn /uny/etc /etc/uny
