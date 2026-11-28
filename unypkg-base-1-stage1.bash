@@ -144,12 +144,12 @@ x86_64) chown -v uny "$UNY"/lib64 ;;
 esac
 
 ######################################################################################################################
-### Download sources (reuse pre-collected $UNY/sources if present, else run unypkg-base-sources.bash)
+### Download sources (reuse pre-collected $UNY/sources if present, else run unypkg-base-0-sources.bash)
 if compgen -G "$UNY/sources/*.tar.*" >/dev/null 2>&1; then
     echo "Using pre-collected sources in $UNY/sources"
 else
-    chmod +x "$(dirname "$0")/unypkg-base-sources.bash"
-    "$(dirname "$0")/unypkg-base-sources.bash" || exit 1
+    chmod +x "$(dirname "$0")/unypkg-base-0-sources.bash"
+    "$(dirname "$0")/unypkg-base-0-sources.bash" || exit 1
 fi
 
 ######################################################################################################################
