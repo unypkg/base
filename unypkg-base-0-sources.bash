@@ -289,7 +289,7 @@ git_clone_source_repo
 
 cd "$pkg_git_repo_dir" || exit
 autoreconf -i
-cd /uny/sources || exit
+cd "$UNY"/sources || exit 1
 
 version_details
 archiving_source
@@ -451,7 +451,7 @@ git_clone_source_repo
 
 cd "$pkg_git_repo_dir" || exit
 ./autogen.sh
-cd /uny/sources || exit
+cd "$UNY"/sources || exit 1
 
 version_details
 archiving_source
@@ -714,7 +714,7 @@ git_clone_source_repo
 
 cd "$pkg_git_repo_dir" || exit
 autoreconf -i
-cd /uny/sources || exit
+cd "$UNY"/sources || exit 1
 
 version_details
 archiving_source
@@ -736,7 +736,7 @@ git_clone_source_repo
 
 cd "$pkg_git_repo_dir" || exit
 autoreconf -i
-cd /uny/sources || exit
+cd "$UNY"/sources || exit 1
 
 version_details
 archiving_source
@@ -844,7 +844,7 @@ git_clone_source_repo
 
 cd "$pkg_git_repo_dir" || exit
 autoreconf -i
-cd /uny/sources || exit
+cd "$UNY"/sources || exit 1
 
 version_details
 archiving_source
@@ -889,7 +889,7 @@ git_clone_source_repo
 
 cd "$pkg_git_repo_dir" || exit
 make -f Makefile.aut distfiles
-cd /uny/sources || exit
+cd "$UNY"/sources || exit 1
 
 version_details
 archiving_source
