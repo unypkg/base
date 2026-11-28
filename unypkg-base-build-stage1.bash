@@ -1035,8 +1035,8 @@ EOF
 # Change ownership to uny
 chown -R uny:uny "$UNY"/*
 
-sudo -i -u uny bash <<"EOFUNY"
-set -vx
+sudo -i -u uny bash <<"EOFUNY" || exit 1
+set -evx
 
 ######################################################################################################################
 ######################################################################################################################
@@ -1067,8 +1067,8 @@ source /uny/git/unypkg/fn
 EOF
 EOFUNY
 
-sudo -i -u uny bash <<"EOFUNY"
-set -vx
+sudo -i -u uny bash <<"EOFUNY" || exit 1
+set -evx
 source ~/.bashrc
 
 ######################################################################################################################
@@ -1236,7 +1236,7 @@ gccver="$(echo /uny/sources/gcc-* | grep -Eo "[0-9]+(\.[0-9]+)*" | sort -u)"
 make -j"$(nproc)"
 make DESTDIR="$UNY" install
 
-rm -v "$UNY"/usr/lib/lib{stdc++,stdc++fs,supc++}.la
+rm -fv "$UNY"/usr/lib/lib{stdc++,stdc++fs,supc++}.la
 
 cleanup
 
@@ -1559,7 +1559,7 @@ cd build || exit
 make -j"$(nproc)"
 make DESTDIR=$UNY install
 
-rm -v $UNY/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes}.{a,la}
+rm -fv "$UNY"/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes}.{a,la}
 
 cleanup
 
@@ -1652,8 +1652,8 @@ esac
 ######################################################################################################################
 ### Enter Chroot
 
-unyc <<'EOFUNY2'
-set -vx
+unyc <<'EOFUNY2' || exit 1
+set -evx
 ######################################################################################################################
 ######################################################################################################################
 ### In the Chroot

@@ -163,8 +163,8 @@ Building the base system in the chroot
 
 EOF
 
-unyc <<'EOFUNY3'
-set -vx
+unyc <<'EOFUNY3' || exit 1
+set -evx
 ######################################################################################################################
 ######################################################################################################################
 ### In the Chroot
@@ -1416,8 +1416,8 @@ Building the rest with the new bash being used
 
 EOF
 
-unyc <<'EOFUNY4'
-set -vx
+unyc <<'EOFUNY4' || exit 1
+set -evx
 # shellcheck source=/dev/null
 source /uny/git/unypkg/fn
 # shellcheck source=/dev/null
