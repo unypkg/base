@@ -1,4 +1,4 @@
-name: Test unypkg v2 Base Build (Isolated)
+name: Test unypkg Base Build (Isolated)
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ on:
       unypkg_ref:
         description: "Branch/ref of unypkg/unypkg to use for test build"
         type: string
-        default: "v2-test"
+        default: "test"
 
 jobs:
   require-test-branch:
@@ -41,6 +41,6 @@ jobs:
     steps:
       - name: Guard against running test workflow on main
         run: |
-          echo "This workflow is a main-branch dispatcher stub for the v2-test branch."
-          echo "Please select 'v2-test' under 'Use workflow from' when running this workflow."
+          echo "This workflow is a main-branch dispatcher stub for the test branch."
+          echo "Please select 'test' under 'Use workflow from' when running this workflow."
           exit 1
