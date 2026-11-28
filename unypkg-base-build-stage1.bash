@@ -83,7 +83,10 @@ wget() {
         fi
     done
     command wget --prefer-family=IPv4 --connect-timeout=15 --read-timeout=30 --tries=5 --retry-connrefused "${args[@]}" ||
-        command wget --prefer-family=IPv4 --connect-timeout=15 --read-timeout=30 --tries=3 "$@"
+        command wget --prefer-family=IPv4 --connect-timeout=15 --read-timeout=30 --tries=3 "$@" || {
+        echo "ERROR: wget failed for: $*" >&2
+        exit 1
+    }
 }
 
 curl() {
@@ -1223,6 +1226,7 @@ gccver="$(echo /uny/sources/gcc-* | grep -Eo "[0-9]+(\.[0-9]+)*" | sort -u)"
 ../libstdc++-v3/configure \
     --host="$UNY_TGT" \
     --build="$(../config.guess)" \
+    CXX="$UNY_TGT-gcc" \
     --prefix=/usr \
     --disable-multilib \
     --disable-nls \
