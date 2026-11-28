@@ -34,6 +34,14 @@ on:
         description: "Branch/ref of unypkg/unypkg to use for test build"
         type: string
         default: "test"
+      toolchain_source:
+        description: "Toolchain version source for glibc/binutils/gcc"
+        type: choice
+        options:
+          - "stable-lfs"
+          - "trunk-lfs"
+          - "pinned"
+        default: "stable-lfs"
 
 jobs:
   require-test-branch:
