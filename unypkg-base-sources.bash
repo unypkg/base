@@ -35,6 +35,8 @@ if [[ ! -f /uny/git/unypkg/fn ]]; then
 fi
 
 source /uny/git/unypkg/fn
+# fn enables nullglob, which would strip unquoted git ls-remote refspec globs (e.g. refs/tags/v1.4*)
+shopt -u nullglob
 
 # Fast, IPv4-preferred wget with 30s read-timeout, ftpmirror.gnu.org routing, and cache skip
 wget() {
@@ -198,7 +200,7 @@ pkggit="https://git.savannah.gnu.org/r/m4.git refs/tags/v1.4*"
 
 ### Get version info from git remote
 # shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --sort="v:refname" $pkggit | tail --lines=1)"
+latest_head="$(git ls-remote --refs --sort="v:refname" $pkggit | grep -E "v1\.4\.[0-9]+$" | tail --lines=1)"
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
