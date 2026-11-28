@@ -26,20 +26,47 @@ if [[ $EUID -gt 0 ]]; then
     exit
 fi
 
-### Getting Variables from files
-UNY_AUTO_PAT="$(cat UNY_AUTO_PAT)"
+### Getting Variables from files / environment
+[[ -f UNY_AUTO_PAT ]] && UNY_AUTO_PAT="$(cat UNY_AUTO_PAT)"
 export UNY_AUTO_PAT
-GH_TOKEN="$(cat GH_TOKEN)"
+[[ -f GH_TOKEN ]] && GH_TOKEN="$(cat GH_TOKEN)"
 export GH_TOKEN
+
+export UNY_TEST_MODE="${UNY_TEST_MODE:-yes}"
+export UNY_TEST_REPO="${UNY_TEST_REPO:-unypkg/base-test}"
+export UNY_CREATE_REPOS="${UNY_CREATE_REPOS:-no}"
+export UNY_CHECK_NEWER="${UNY_CHECK_NEWER:-no}"
+export UNY_ARCHIVE_FORMAT="${UNY_ARCHIVE_FORMAT:-zst}"
+export UNY_RUN_TESTS="${UNY_RUN_TESTS:-no}"
+export UNY_PUBLISH_RELEASE="${UNY_PUBLISH_RELEASE:-yes}"
+export UNY_UNYPKG_REF="${UNY_UNYPKG_REF:-v2-test}"
 
 apt update && apt install -y gcc g++ gperf bison flex texinfo help2man make libncurses5-dev \
     python3-dev autoconf automake libtool libtool-bin gawk curl bzip2 xz-utils unzip zstd \
-    patch libstdc++6 rsync gh git meson ninja-build gettext autopoint libsigsegv-dev pkgconf
+    patch libstdc++6 rsync gh git meson ninja-build gettext autopoint libsigsegv-dev pkgconf patchelf
 
 ######################################################################################################################
 ######################################################################################################################
-### Installing the unypkg script
-wget -qO- uny.nu/pkg | bash
+### Installing the unypkg script (from local checkout or v2-test branch, never production uny.nu/pkg)
+mkdir -p /uny/pkg/unypkg /uny/etc /uny/build /uny/ver /uny/tmp /uny/dev /uny/proc /uny/sys /uny/run /uny/git
+mkdir -p /uny/uny/paths /uny/uny/root /uny/usr/bin
+ln -sfn /uny/etc /etc/uny
+for dir in pkg git etc build ver; do
+    ln -sfn "/$dir" "/uny/uny/$dir"
+done
+ln -sfn /nux /uny/uny/nux
+
+if [[ -n "${UNY_UNYPKG_DIR:-}" && -d "$UNY_UNYPKG_DIR" ]]; then
+    cp -a "$UNY_UNYPKG_DIR"/* /uny/pkg/unypkg/
+    chmod +x /uny/pkg/unypkg/bin/unyp /uny/pkg/unypkg/bin/unyc
+    ln -sf /uny/pkg/unypkg/bin/unyp /bin/unyp
+    ln -sf /uny/pkg/unypkg/bin/unyc /bin/unyc
+    mkdir -p /uny/git/unypkg
+    ln -sf /uny/pkg/unypkg/fn /uny/git/unypkg/fn
+else
+    UNY_ALLOW_REINSTALL=yes UNY_V2=yes wget -qO- "https://raw.githubusercontent.com/unypkg/unypkg/refs/heads/${UNY_UNYPKG_REF}/inst" | sh
+fi
+
 ### unypkg functions
 source /uny/git/unypkg/fn
 
@@ -643,6 +670,7 @@ wget https://github.com/westes/flex/releases/download/v"$latest_ver"/flex-"$late
 
 version_details
 
+if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
 ######################################################################################################################
 ### Tcl
 pkgname="tcl"
@@ -666,7 +694,11 @@ tar xf expect"$expectver".tar.gz
 rm expect"$expectver".tar.gz
 chown -R root:root expect"$expectver"
 mv expect"$expectver" expect-"$expectver"
-XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
+if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
+    tar --zstd -cf expect-"$expectver".tar.zst expect-"$expectver"
+else
+    XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
+fi
 
 latest_ver="$expectver"
 latest_commit_id="$expectver"
@@ -687,6 +719,7 @@ latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|d
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
 repo_clone_version_archive
+fi
 
 ######################################################################################################################
 ### GMP
@@ -1769,10 +1802,25 @@ EOFUNY2
 
 ######################################################################################################################
 ######################################################################################################################
-### Release stage1 to GitHub
+### Package Stage 1 (isolated test artifact / sandbox release, never touching unypkg/stage1)
 
-cd $UNY || exit
-# shellcheck disable=SC2154
-XZ_OPT="-0 --threads=0" tar -cJpf /home/stage1-"$uny_build_date_now".tar.xz .
-gh -R unypkg/stage1 release create stage1-"$uny_build_date_now" --generate-notes \
-    /home/stage1-"$uny_build_date_now".tar.xz
+cd $UNY || exit 1
+mkdir -p "${UNY_ARTIFACT_DIR:-/tmp/uny-artifacts}"
+if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
+    stage1_archive="${UNY_ARTIFACT_DIR:-/tmp/uny-artifacts}/stage1-test-${uny_build_date_now}.tar.zst"
+    tar --zstd -cpf "$stage1_archive" .
+else
+    stage1_archive="${UNY_ARTIFACT_DIR:-/tmp/uny-artifacts}/stage1-test-${uny_build_date_now}.tar.xz"
+    XZ_OPT="-0 --threads=0" tar -cJpf "$stage1_archive" .
+fi
+
+if [[ "${UNY_TEST_MODE:-yes}" == "yes" ]]; then
+    if [[ "${UNY_PUBLISH_RELEASE:-yes}" == "yes" && -n "${GH_TOKEN:-}" ]]; then
+        if ! gh repo view "$UNY_TEST_REPO" >/dev/null 2>&1; then
+            gh repo create "$UNY_TEST_REPO" --public --description "Isolated sandbox releases for unypkg v2-test pipeline" || true
+        fi
+        gh -R "$UNY_TEST_REPO" release create "stage1-test-${uny_build_date_now}" --prerelease --generate-notes "$stage1_archive"
+    fi
+else
+    gh -R unypkg/stage1 release create stage1-"$uny_build_date_now" --generate-notes "$stage1_archive"
+fi

@@ -1,0 +1,125 @@
+name: Test unypkg v2 Base Build (Isolated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_stage1:
+        description: "Run Stage 1 before Stage 2 (false reuses latest stage1-test-* from test_repo)"
+        type: boolean
+        default: true
+      run_tests:
+        description: "Upstream make check level (no = fastest, core = glibc+binutils, yes = full LFS)"
+        type: choice
+        options:
+          - "no"
+          - "core"
+          - "yes"
+        default: "no"
+      archive_format:
+        description: "Archive compression format for test pipeline"
+        type: choice
+        options:
+          - "zst"
+          - "xz"
+        default: "zst"
+      publish_test_release:
+        description: "Publish test releases ONLY to test_repo (never unypkg/base or unypkg/stage1)"
+        type: boolean
+        default: true
+      test_repo:
+        description: "Isolated sandbox GitHub repository for test releases"
+        type: string
+        default: "unypkg/base-test"
+      unypkg_ref:
+        description: "Branch/ref of unypkg/unypkg to use for test build"
+        type: string
+        default: "v2-test"
+
+env:
+  UNY_AUTO_PAT: ${{ secrets.UNY_AUTO_PAT }}
+  GH_TOKEN: ${{ secrets.UNY_AUTO_PAT }}
+  UNY_TEST_MODE: "yes"
+  UNY_CREATE_REPOS: "no"
+  UNY_CHECK_NEWER: "no"
+  UNY_TEST_REPO: ${{ inputs.test_repo }}
+  UNY_RUN_TESTS: ${{ inputs.run_tests }}
+  UNY_ARCHIVE_FORMAT: ${{ inputs.archive_format }}
+  UNY_PUBLISH_RELEASE: ${{ inputs.publish_test_release && 'yes' || 'no' }}
+  UNY_UNYPKG_REF: ${{ inputs.unypkg_ref }}
+
+jobs:
+  build-stage-1:
+    if: ${{ inputs.run_stage1 }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base (test branch)
+        uses: actions/checkout@v4
+
+      - name: Checkout unypkg (${{ inputs.unypkg_ref }})
+        uses: actions/checkout@v4
+        with:
+          repository: unypkg/unypkg
+          ref: ${{ inputs.unypkg_ref }}
+          token: ${{ secrets.UNY_AUTO_PAT }}
+          path: _unypkg
+
+      - name: Run Stage 1 (isolated test mode)
+        run: |
+          mkdir -p "$PWD/artifacts"
+          chmod +x unypkg-base-build-stage1.bash
+          sudo -E env \
+            UNY_UNYPKG_DIR="$PWD/_unypkg" \
+            UNY_ARTIFACT_DIR="$PWD/artifacts" \
+            ./unypkg-base-build-stage1.bash
+
+      - name: Upload Stage 1 test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-test-rootfs
+          path: artifacts/stage1-test-*
+          retention-days: 7
+
+  build-stage-2:
+    needs: build-stage-1
+    if: ${{ always() && (needs.build-stage-1.result == 'success' || needs.build-stage-1.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base (test branch)
+        uses: actions/checkout@v4
+
+      - name: Checkout unypkg (${{ inputs.unypkg_ref }})
+        uses: actions/checkout@v4
+        with:
+          repository: unypkg/unypkg
+          ref: ${{ inputs.unypkg_ref }}
+          token: ${{ secrets.UNY_AUTO_PAT }}
+          path: _unypkg
+
+      - name: Download Stage 1 artifact from Stage 1 job
+        if: ${{ inputs.run_stage1 }}
+        uses: actions/download-artifact@v4
+        with:
+          name: stage1-test-rootfs
+          path: _stage1
+
+      - name: Run Stage 2 (v2 layout + isolated test mode)
+        run: |
+          mkdir -p "$PWD/artifacts"
+          STAGE1_ARCHIVE=""
+          if [ -d "_stage1" ]; then
+            STAGE1_ARCHIVE="$(find "$PWD/_stage1" -maxdepth 1 -type f | head -n 1)"
+          fi
+          chmod +x unypkg-base-build-stage2.bash
+          sudo -E env \
+            UNY_UNYPKG_DIR="$PWD/_unypkg" \
+            UNY_ARTIFACT_DIR="$PWD/artifacts" \
+            UNY_STAGE1_ARCHIVE="$STAGE1_ARCHIVE" \
+            ./unypkg-base-build-stage2.bash
+
+      - name: Upload Stage 2 test outputs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-v2-test-outputs
+          path: artifacts/*
+          retention-days: 14
