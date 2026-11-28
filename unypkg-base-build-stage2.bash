@@ -1975,9 +1975,7 @@ fi
 
 if [[ "${UNY_TEST_MODE:-yes}" == "yes" ]]; then
     if [[ "${UNY_PUBLISH_RELEASE:-yes}" == "yes" && -n "${GH_TOKEN:-}" ]]; then
-        if ! gh repo view "$UNY_TEST_REPO" >/dev/null 2>&1; then
-            gh repo create "$UNY_TEST_REPO" --public --description "Isolated sandbox releases for unypkg v2-test pipeline" || true
-        fi
+        uny_ensure_test_repo "$UNY_TEST_REPO"
         gh -R "$UNY_TEST_REPO" release create "base-test-${uny_snapshot_ver}" --prerelease --generate-notes \
             "$base_archive" "$logs_archive" "$artifact_dir/manifest-${uny_snapshot_ver}.txt" "$verify_report"
     fi

@@ -1816,9 +1816,7 @@ fi
 
 if [[ "${UNY_TEST_MODE:-yes}" == "yes" ]]; then
     if [[ "${UNY_PUBLISH_RELEASE:-yes}" == "yes" && -n "${GH_TOKEN:-}" ]]; then
-        if ! gh repo view "$UNY_TEST_REPO" >/dev/null 2>&1; then
-            gh repo create "$UNY_TEST_REPO" --public --description "Isolated sandbox releases for unypkg v2-test pipeline" || true
-        fi
+        uny_ensure_test_repo "$UNY_TEST_REPO"
         gh -R "$UNY_TEST_REPO" release create "stage1-test-${uny_build_date_now}" --prerelease --generate-notes "$stage1_archive"
     fi
 else
