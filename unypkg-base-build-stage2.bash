@@ -1935,7 +1935,7 @@ for pkgdir in "$UNY"/pkg/*/*; do
 done
 sort -u "$UNY"/ver/manifest -o "$UNY"/ver/manifest
 
-uny_materialize_generation "${uny_snapshot_ver}-0" "$UNY/ver/manifest" "$UNY/ver/local"
+uny_materialize_generation "${uny_snapshot_ver}-l0" "$UNY/ver/manifest" "$UNY/ver/local"
 
 # Verify inside chroot that all binaries in /uny/nux/bin and /uny/pkg/*/* resolve without broken links or missing libs
 verify_report="${UNY_ARTIFACT_DIR:-/tmp/uny-artifacts}/verify-${uny_snapshot_ver}.txt"
