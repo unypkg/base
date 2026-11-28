@@ -1,0 +1,46 @@
+name: Test unypkg v2 Base Build (Isolated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_stage1:
+        description: "Run Stage 1 before Stage 2 (false reuses latest stage1-test-* from test_repo)"
+        type: boolean
+        default: true
+      run_tests:
+        description: "Upstream make check level (no = fastest, core = glibc+binutils, yes = full LFS)"
+        type: choice
+        options:
+          - "no"
+          - "core"
+          - "yes"
+        default: "no"
+      archive_format:
+        description: "Archive compression format for test pipeline"
+        type: choice
+        options:
+          - "zst"
+          - "xz"
+        default: "zst"
+      publish_test_release:
+        description: "Publish test releases ONLY to test_repo (never unypkg/base or unypkg/stage1)"
+        type: boolean
+        default: true
+      test_repo:
+        description: "Isolated sandbox GitHub repository for test releases"
+        type: string
+        default: "unypkg/base-test"
+      unypkg_ref:
+        description: "Branch/ref of unypkg/unypkg to use for test build"
+        type: string
+        default: "v2-test"
+
+jobs:
+  require-test-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Guard against running test workflow on main
+        run: |
+          echo "This workflow is a main-branch dispatcher stub for the v2-test branch."
+          echo "Please select 'v2-test' under 'Use workflow from' when running this workflow."
+          exit 1
