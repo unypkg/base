@@ -679,7 +679,7 @@ pkgname="binutils"
 
 unpack_cd
 
-sed '6009s/$add_dir//' -i ltmain.sh
+sed '6031s/$add_dir//' -i ltmain.sh
 
 mkdir -v build
 cd build || exit
@@ -693,12 +693,13 @@ cd build || exit
     --enable-gprofng=no \
     --disable-werror \
     --enable-64-bit-bfd \
+    --enable-new-dtags \
     --enable-default-hash-style=gnu
 
 make -j"$(nproc)"
 make DESTDIR=$UNY install
 
-rm -fv "$UNY"/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes}.{a,la}
+rm -fv "$UNY"/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes,sframe}.{a,la}
 
 cleanup
 
@@ -723,9 +724,6 @@ x86_64)
     ;;
 esac
 
-sed '/thread_header =/s/@.*@/gthr-posix.h/' \
-    -i libgcc/Makefile.in libstdc++-v3/include/Makefile.in
-
 mkdir -v build
 cd build || exit
 
@@ -733,11 +731,11 @@ cd build || exit
     --build="$(../config.guess)" \
     --host="$UNY_TGT" \
     --target="$UNY_TGT" \
-    LDFLAGS_FOR_TARGET=-L"$PWD"/"$UNY_TGT"/libgcc \
     --prefix=/usr \
     --with-build-sysroot=$UNY \
     --enable-default-pie \
     --enable-default-ssp \
+    --disable-fixincludes \
     --disable-nls \
     --disable-multilib \
     --disable-libatomic \
@@ -746,7 +744,10 @@ cd build || exit
     --disable-libsanitizer \
     --disable-libssp \
     --disable-libvtv \
-    --enable-languages=c,c++
+    --enable-languages=c,c++ \
+    CXX_FOR_TARGET="$UNY_TGT-gcc -nostdinc++" \
+    LDFLAGS_FOR_TARGET=-L"$PWD"/"$UNY_TGT"/libgcc \
+    target_configargs=gcc_cv_target_thread_file=posix
 
 make -j"$(nproc)"
 make DESTDIR=$UNY install
@@ -947,7 +948,8 @@ unpack_cd
 
 ./configure --prefix=/usr \
     --enable-shared \
-    --without-ensurepip
+    --without-ensurepip \
+    --without-static-libpython
 
 make -j"$(nproc)"
 make install
