@@ -611,7 +611,7 @@ get_include_paths_temp
 
 unset LD_RUN_PATH
 
-CC=gcc ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" -G -O3 -r
+CC='gcc -std=c99' ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" -G -O3 -r
 
 make -j"$(nproc)"
 if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
@@ -638,6 +638,8 @@ get_include_paths_temp
 ### Start of individual build script
 
 unset LD_RUN_PATH
+
+sed -i "/math.h/a #include <malloc.h>" src/flexdef.h
 
 ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
     --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/flex \
@@ -865,6 +867,7 @@ unset LD_RUN_PATH
 
 cp -v configfsf.guess config.guess
 cp -v configfsf.sub config.sub
+sed -i '/long long t1;/,+1s/()/(...)/' configure
 
 ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
     --enable-cxx \
@@ -1092,6 +1095,10 @@ get_include_paths_temp
 ### Start of individual build script
 
 unset LD_RUN_PATH
+
+if [[ -f lib/crypt-sm3-yescrypt.c ]]; then
+    sed -i '/strchr/s/const//' lib/crypt-{sm3,gost}-yescrypt.c
+fi
 
 ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
     --enable-hashes=strong,glibc \
