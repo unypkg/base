@@ -61,10 +61,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout base (test branch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout unypkg (${{ inputs.unypkg_ref }})
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: unypkg/unypkg
           ref: ${{ inputs.unypkg_ref }}
@@ -72,7 +72,7 @@ jobs:
           path: _unypkg
 
       - name: Restore cached sources
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: _sources_cache/sources
           key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
@@ -90,7 +90,7 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" "$PWD/_sources_cache/sources"
 
       - name: Upload sources artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sources-test
           path: _sources_cache/sources/*
@@ -102,10 +102,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout base (test branch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout unypkg (${{ inputs.unypkg_ref }})
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: unypkg/unypkg
           ref: ${{ inputs.unypkg_ref }}
@@ -113,7 +113,7 @@ jobs:
           path: _unypkg
 
       - name: Download sources artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sources-test
           path: _sources
@@ -131,7 +131,7 @@ jobs:
             ./unypkg-base-1-stage1.bash
 
       - name: Upload Stage 1 test artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stage1-test-rootfs
           path: artifacts/stage1-test-*
@@ -143,10 +143,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout base (test branch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout unypkg (${{ inputs.unypkg_ref }})
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: unypkg/unypkg
           ref: ${{ inputs.unypkg_ref }}
@@ -154,14 +154,14 @@ jobs:
           path: _unypkg
 
       - name: Download sources artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sources-test
           path: _sources
 
       - name: Download Stage 1 artifact from Stage 1 job
         if: ${{ inputs.run_stage1 }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: stage1-test-rootfs
           path: _stage1
@@ -183,7 +183,7 @@ jobs:
 
       - name: Upload Stage 2 test outputs
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: base-test-outputs
           path: artifacts/*
