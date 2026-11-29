@@ -88,12 +88,14 @@ jobs:
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
             ./unypkg-base-0-sources.bash
           sudo chown -R "$(id -u):$(id -g)" "$PWD/_sources_cache/sources"
+          tar -cf "$PWD/sources-test.tar" -C "$PWD/_sources_cache/sources" .
 
       - name: Upload sources artifact
         uses: actions/upload-artifact@v7
         with:
           name: sources-test
-          path: _sources_cache/sources/*
+          path: sources-test.tar
+          compression-level: 0
           retention-days: 7
 
   build-stage-1:
@@ -122,7 +124,7 @@ jobs:
         run: |
           mkdir -p "$PWD/artifacts"
           sudo mkdir -p /uny/sources
-          sudo mv "$PWD/_sources"/* /uny/sources/
+          sudo tar -xf "$PWD/_sources/sources-test.tar" -C /uny/sources
           chmod +x unypkg-base-1-stage1.bash
           sudo -E env \
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
@@ -168,7 +170,8 @@ jobs:
 
       - name: Run Stage 2 (isolated test mode)
         run: |
-          mkdir -p "$PWD/artifacts"
+          mkdir -p "$PWD/artifacts" "$PWD/_sources_unpacked"
+          tar -xf "$PWD/_sources/sources-test.tar" -C "$PWD/_sources_unpacked"
           STAGE1_ARCHIVE=""
           if [ -d "_stage1" ]; then
             STAGE1_ARCHIVE="$(find "$PWD/_stage1" -maxdepth 1 -type f | head -n 1)"
@@ -177,7 +180,7 @@ jobs:
           sudo -E env \
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
             UNY_ARTIFACT_DIR="$PWD/artifacts" \
-            UNY_SOURCES_DIR="$PWD/_sources" \
+            UNY_SOURCES_DIR="$PWD/_sources_unpacked" \
             UNY_STAGE1_ARCHIVE="$STAGE1_ARCHIVE" \
             ./unypkg-base-2-stage2.bash
 
