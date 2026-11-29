@@ -86,13 +86,20 @@ uny_src_cached() {
 }
 
 # Incremental cache skip for cloned git repos when archive + vdet already exist
+# Optional arg: command to run inside $pkg_git_repo_dir before archiving (e.g. "autoreconf -i")
 repo_clone_version_archive() {
+    local prep_cmd="${1:-}"
     check_for_repo_and_create
     if uny_src_cached; then
         return 0
     fi
     rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
     git_clone_source_repo
+    if [[ -n "$prep_cmd" ]]; then
+        cd "$pkg_git_repo_dir" || exit 1
+        eval "$prep_cmd"
+        cd "$UNY"/sources || exit 1
+    fi
     version_details
     archiving_source
     rm -rf "${pkgname}-${latest_ver}"
@@ -307,17 +314,7 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | tail -n 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|FILE||" -e "s|_|.|")"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-check_for_repo_and_create
-if ! uny_src_cached; then
-    rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
-    git_clone_source_repo
-    cd "$pkg_git_repo_dir" || exit
-    autoreconf -i
-    cd "$UNY"/sources || exit 1
-    version_details
-    archiving_source
-    rm -rf "${pkgname}-${latest_ver}"
-fi
+repo_clone_version_archive "autoreconf -i"
 
 ######################################################################################################################
 ### Findutils
@@ -471,17 +468,7 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-check_for_repo_and_create
-if ! uny_src_cached; then
-    rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
-    git_clone_source_repo
-    cd "$pkg_git_repo_dir" || exit
-    ./autogen.sh
-    cd "$UNY"/sources || exit 1
-    version_details
-    archiving_source
-    rm -rf "${pkgname}-${latest_ver}"
-fi
+repo_clone_version_archive "./autogen.sh"
 
 ######################################################################################################################
 ### Gettext
@@ -736,17 +723,7 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3)"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-check_for_repo_and_create
-if ! uny_src_cached; then
-    rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
-    git_clone_source_repo
-    cd "$pkg_git_repo_dir" || exit
-    autoreconf -i
-    cd "$UNY"/sources || exit 1
-    version_details
-    archiving_source
-    rm -rf "${pkgname}-${latest_ver}"
-fi
+repo_clone_version_archive "autoreconf -i"
 
 ######################################################################################################################
 ### MPC
@@ -760,17 +737,7 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3)"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-check_for_repo_and_create
-if ! uny_src_cached; then
-    rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
-    git_clone_source_repo
-    cd "$pkg_git_repo_dir" || exit
-    autoreconf -i
-    cd "$UNY"/sources || exit 1
-    version_details
-    archiving_source
-    rm -rf "${pkgname}-${latest_ver}"
-fi
+repo_clone_version_archive "autoreconf -i"
 
 ######################################################################################################################
 ### Attr
@@ -870,17 +837,7 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|pkgconf-||")"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-check_for_repo_and_create
-if ! uny_src_cached; then
-    rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
-    git_clone_source_repo
-    cd "$pkg_git_repo_dir" || exit
-    autoreconf -i
-    cd "$UNY"/sources || exit 1
-    version_details
-    archiving_source
-    rm -rf "${pkgname}-${latest_ver}"
-fi
+repo_clone_version_archive "autoreconf -i"
 
 ######################################################################################################################
 ### Libtool
@@ -917,17 +874,7 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-check_for_repo_and_create
-if ! uny_src_cached; then
-    rm -f "${pkgname}"-*.tar.* "vdet-${pkgname}" "release-${pkgname}"
-    git_clone_source_repo
-    cd "$pkg_git_repo_dir" || exit
-    make -f Makefile.aut distfiles
-    cd "$UNY"/sources || exit 1
-    version_details
-    archiving_source
-    rm -rf "${pkgname}-${latest_ver}"
-fi
+repo_clone_version_archive "make -f Makefile.aut distfiles"
 
 ######################################################################################################################
 ### Autoconf
