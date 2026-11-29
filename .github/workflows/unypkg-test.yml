@@ -71,7 +71,7 @@ jobs:
           token: ${{ secrets.UNY_AUTO_PAT }}
           path: _unypkg
 
-      - name: Restore cached sources
+      - name: Restore / save cached sources
         uses: actions/cache@v6
         with:
           path: _sources_cache/sources
@@ -88,15 +88,6 @@ jobs:
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
             ./unypkg-base-0-sources.bash
           sudo chown -R "$(id -u):$(id -g)" "$PWD/_sources_cache/sources"
-          tar -cf "$PWD/sources-test.tar" -C "$PWD/_sources_cache/sources" .
-
-      - name: Upload sources artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: sources-test
-          path: sources-test.tar
-          compression-level: 0
-          retention-days: 7
 
   build-stage-1:
     needs: collect-sources
@@ -114,17 +105,18 @@ jobs:
           token: ${{ secrets.UNY_AUTO_PAT }}
           path: _unypkg
 
-      - name: Download sources artifact
-        uses: actions/download-artifact@v8
+      - name: Restore sources from cache
+        uses: actions/cache/restore@v6
         with:
-          name: sources-test
           path: _sources
+          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
+          fail-on-cache-miss: true
 
       - name: Run Stage 1 (isolated test mode)
         run: |
           mkdir -p "$PWD/artifacts"
           sudo mkdir -p /uny/sources
-          sudo tar -xf "$PWD/_sources/sources-test.tar" -C /uny/sources
+          sudo mv "$PWD/_sources"/* /uny/sources/
           chmod +x unypkg-base-1-stage1.bash
           sudo -E env \
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
@@ -132,11 +124,13 @@ jobs:
             UNY_SEPARATE_SOURCES="yes" \
             ./unypkg-base-1-stage1.bash
 
-      - name: Upload Stage 1 test artifact
+      - name: Upload Stage 1 artifact (only when release publishing is off)
+        if: ${{ !inputs.publish_test_release }}
         uses: actions/upload-artifact@v7
         with:
           name: stage1-test-rootfs
           path: artifacts/stage1-test-*
+          compression-level: 0
           retention-days: 7
 
   build-stage-2:
@@ -155,14 +149,15 @@ jobs:
           token: ${{ secrets.UNY_AUTO_PAT }}
           path: _unypkg
 
-      - name: Download sources artifact
-        uses: actions/download-artifact@v8
+      - name: Restore sources from cache
+        uses: actions/cache/restore@v6
         with:
-          name: sources-test
           path: _sources
+          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
+          fail-on-cache-miss: true
 
-      - name: Download Stage 1 artifact from Stage 1 job
-        if: ${{ inputs.run_stage1 }}
+      - name: Download Stage 1 artifact (only when release publishing is off)
+        if: ${{ inputs.run_stage1 && !inputs.publish_test_release }}
         uses: actions/download-artifact@v8
         with:
           name: stage1-test-rootfs
@@ -170,8 +165,7 @@ jobs:
 
       - name: Run Stage 2 (isolated test mode)
         run: |
-          mkdir -p "$PWD/artifacts" "$PWD/_sources_unpacked"
-          tar -xf "$PWD/_sources/sources-test.tar" -C "$PWD/_sources_unpacked"
+          mkdir -p "$PWD/artifacts"
           STAGE1_ARCHIVE=""
           if [ -d "_stage1" ]; then
             STAGE1_ARCHIVE="$(find "$PWD/_stage1" -maxdepth 1 -type f | head -n 1)"
@@ -180,14 +174,15 @@ jobs:
           sudo -E env \
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
             UNY_ARTIFACT_DIR="$PWD/artifacts" \
-            UNY_SOURCES_DIR="$PWD/_sources_unpacked" \
+            UNY_SOURCES_DIR="$PWD/_sources" \
             UNY_STAGE1_ARCHIVE="$STAGE1_ARCHIVE" \
             ./unypkg-base-2-stage2.bash
 
-      - name: Upload Stage 2 test outputs
-        if: ${{ always() }}
+      - name: Upload Stage 2 outputs (only when release publishing is off, or logs/reports on failure)
+        if: ${{ failure() || !inputs.publish_test_release }}
         uses: actions/upload-artifact@v7
         with:
           name: base-test-outputs
           path: artifacts/*
+          compression-level: 0
           retention-days: 14
