@@ -151,6 +151,11 @@ export UNY_RUN_TESTS="${UNY_RUN_TESTS}"
 export UNY_TEST_MODE="${UNY_TEST_MODE}"
 EOF
 
+### Pre-extract zstd source on host before entering chroot (zstd is not installed in Stage 1)
+if compgen -G "$UNY"/sources/zstd-*.tar.zst >/dev/null; then
+    tar --zstd -xf "$UNY"/sources/zstd-*.tar.zst -C "$UNY"/sources
+fi
+
 ######################################################################################################################
 ######################################################################################################################
 ### Reenter Chroot
@@ -464,8 +469,10 @@ cleanup_verbose_off_timing_end
 ######################################################################################################################
 ### Zstd
 pkgname="zstd"
+dont_clean="yes"
 
 version_verbose_log_clean_unpack_cd
+unset dont_clean
 get_env_var_values glibc linux-api-headers zlib xz
 get_include_paths_temp
 

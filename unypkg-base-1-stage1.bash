@@ -788,6 +788,13 @@ case $(uname -m) in
 x86_64) chown -R root:root $UNY/lib64 ;;
 esac
 
+### Pre-extract zstd-compressed temp-tool sources on host (zstd is not built in Stage 1)
+for zst_pkg in perl python; do
+    if compgen -G "$UNY"/sources/"$zst_pkg"-*.tar.zst >/dev/null; then
+        tar --zstd -xf "$UNY"/sources/"$zst_pkg"-*.tar.zst -C "$UNY"/sources
+    fi
+done
+
 ######################################################################################################################
 ######################################################################################################################
 ### Enter Chroot
