@@ -78,6 +78,7 @@ repo_clone_version_archive() {
     git_clone_source_repo
     version_details
     archiving_source
+    rm -rf "${pkgname}-${latest_ver}"
 }
 
 mkdir -pv "$UNY"/sources/unygit
@@ -933,4 +934,5 @@ wget https://ftp.gnu.org/gnu/automake/automake-"$latest_ver".tar.xz
 version_details
 
 
+find "$UNY/sources" -maxdepth 1 -mindepth 1 -type d ! -name unygit -exec rm -rf {} +
 echo "Source collection complete in $UNY/sources"
