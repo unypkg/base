@@ -197,7 +197,7 @@ archiving_source
 ######################################################################################################################
 ### M4
 pkgname="m4"
-pkggit="https://git.savannah.gnu.org/r/m4.git refs/tags/v1.4*"
+pkggit="https://https.git.savannah.gnu.org/git/m4.git refs/tags/v1.4*"
 
 ### Get version info from git remote
 # shellcheck disable=SC2086
@@ -228,7 +228,7 @@ repo_clone_version_archive
 ######################################################################################################################
 ### Bash
 pkgname="bash"
-pkggit="https://git.savannah.gnu.org/git/bash.git refs/*"
+pkggit="https://https.git.savannah.gnu.org/git/bash.git refs/*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -242,7 +242,7 @@ repo_clone_version_archive
 ######################################################################################################################
 ### Coreutils
 pkgname="coreutils"
-pkggit="https://git.savannah.gnu.org/git/coreutils.git refs/tags/v*"
+pkggit="https://https.git.savannah.gnu.org/git/coreutils.git refs/tags/v*"
 
 ### Get version info from git remote
 # shellcheck disable=SC2086
@@ -259,7 +259,7 @@ version_details
 ######################################################################################################################
 ### Diffutils
 pkgname="diffutils"
-pkggit="https://git.savannah.gnu.org/git/diffutils.git refs/tags/v*"
+pkggit="https://https.git.savannah.gnu.org/git/diffutils.git refs/tags/v*"
 
 ### Get version info from git remote
 # shellcheck disable=SC2086
@@ -298,7 +298,7 @@ archiving_source
 ######################################################################################################################
 ### Findutils
 pkgname="findutils"
-pkggit="https://git.savannah.gnu.org/git/findutils.git refs/tags/v*"
+pkggit="https://https.git.savannah.gnu.org/git/findutils.git refs/tags/v*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -316,7 +316,7 @@ version_details
 ######################################################################################################################
 ### Gawk
 pkgname="gawk"
-pkggit="https://git.savannah.gnu.org/git/gawk.git refs/tags/gawk-[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/gawk.git refs/tags/gawk-[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -330,7 +330,7 @@ repo_clone_version_archive
 ######################################################################################################################
 ### Grep
 pkgname="grep"
-pkggit="https://git.savannah.gnu.org/git/grep.git refs/tags/v*"
+pkggit="https://https.git.savannah.gnu.org/git/grep.git refs/tags/v*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -348,7 +348,7 @@ version_details
 ######################################################################################################################
 ### Gzip
 pkgname="gzip"
-pkggit="https://git.savannah.gnu.org/git/gzip.git refs/tags/v*"
+pkggit="https://https.git.savannah.gnu.org/git/gzip.git refs/tags/v*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -366,7 +366,7 @@ version_details
 ######################################################################################################################
 ### Make
 pkgname="make"
-pkggit="https://git.savannah.gnu.org/git/make.git refs/tags/[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/make.git refs/tags/[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -384,7 +384,7 @@ version_details
 ######################################################################################################################
 ### Patch
 pkgname="patch"
-pkggit="https://git.savannah.gnu.org/git/patch.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/patch.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -402,7 +402,7 @@ version_details
 ######################################################################################################################
 ### Sed
 pkgname="sed"
-pkggit="https://git.savannah.gnu.org/git/sed.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/sed.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -420,7 +420,7 @@ version_details
 ######################################################################################################################
 ### Tar
 pkgname="tar"
-pkggit="https://git.savannah.gnu.org/git/tar.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/tar.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -460,7 +460,7 @@ archiving_source
 ######################################################################################################################
 ### Gettext
 pkgname="gettext"
-pkggit="https://git.savannah.gnu.org/git/gettext.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/gettext.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -478,7 +478,7 @@ version_details
 ######################################################################################################################
 ### Bison
 pkgname="bison"
-pkggit="https://git.savannah.gnu.org/git/bison.git  refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/bison.git  refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -529,7 +529,7 @@ repo_clone_version_archive
 ######################################################################################################################
 ### Texinfo
 pkgname="texinfo"
-pkggit="https://git.savannah.gnu.org/git/texinfo.git refs/tags/texinfo-[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/texinfo.git refs/tags/texinfo-[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -589,7 +589,7 @@ repo_clone_version_archive
 ######################################################################################################################
 ### Readline
 pkgname="readline"
-pkggit="https://git.savannah.gnu.org/git/readline.git refs/tags/readline-[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/readline.git refs/tags/readline-[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -671,7 +671,7 @@ version_details
 ######################################################################################################################
 ### DejaGNU
 pkgname="dejagnu"
-pkggit="https://git.savannah.gnu.org/git/dejagnu.git refs/tags/dejagnu-[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/dejagnu.git refs/tags/dejagnu-[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -745,7 +745,7 @@ archiving_source
 ######################################################################################################################
 ### Attr
 pkgname="attr"
-pkggit="https://git.savannah.gnu.org/git/attr.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/attr.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -763,7 +763,7 @@ version_details
 ######################################################################################################################
 ### Acl
 pkgname="acl"
-pkggit="https://git.savannah.gnu.org/git/acl.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/acl.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -858,7 +858,7 @@ libtool_stable_ver="$(
 )"
 
 pkgname="libtool"
-pkggit="https://git.savannah.gnu.org/git/libtool.git refs/tags/v${libtool_stable_ver}*"
+pkggit="https://https.git.savannah.gnu.org/git/libtool.git refs/tags/v${libtool_stable_ver}*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -898,7 +898,7 @@ archiving_source
 ######################################################################################################################
 ### Autoconf
 pkgname="autoconf"
-pkggit="https://git.savannah.gnu.org/git/autoconf.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/autoconf.git refs/tags/v[0-9.]*"
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -917,7 +917,7 @@ version_details
 ### Automake
 # shellcheck disable=SC2034
 pkgname="automake"
-pkggit="https://git.savannah.gnu.org/git/automake.git refs/tags/v[0-9.]*"
+pkggit="https://https.git.savannah.gnu.org/git/automake.git refs/tags/v[0-9.]*"
 # shellcheck disable=SC2034
 gitdepth="--depth=1"
 
