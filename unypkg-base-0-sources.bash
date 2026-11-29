@@ -187,19 +187,6 @@ pkggit="https://gcc.gnu.org/git/gcc.git refs/tags/releases/gcc-${latest_ver}"
 
 repo_clone_version_archive
 
-#pkgname="gcc"
-#version_details
-
-######################################################################################################################
-######################################################################################################################
-### Exit if Glibc, Binutils or GCC are not newer
-#if [[ -f vdet-glibc-new || -f vdet-binutils-new || -f vdet-gcc-new ]]; then
-#    echo "Continuing"
-#else
-#    echo "No new version of Glibc, Binutils or GCC found, exiting..."
-#    exit
-#fi
-
 ######################################################################################################################
 ### Linux API Headers
 pkgname="linux-api-headers"
@@ -646,54 +633,54 @@ wget https://github.com/westes/flex/releases/download/v"$latest_ver"/flex-"$late
 version_details
 
 if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
-######################################################################################################################
-### Tcl
-pkgname="tcl"
-pkggit="https://github.com/tcltk/tcl.git refs/tags/core-[0-9.]*"
-gitdepth="--depth=1"
+    ######################################################################################################################
+    ### Tcl
+    pkgname="tcl"
+    pkggit="https://github.com/tcltk/tcl.git refs/tags/core-[0-9.]*"
+    gitdepth="--depth=1"
 
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "core-[0-9](-[0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|core-||" -e "s|-|.|g")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
+    ### Get version info from git remote
+    # shellcheck disable=SC2086
+    latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "core-[0-9](-[0-9]+)+$" | tail -n 1)"
+    latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|core-||" -e "s|-|.|g")"
+    latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-repo_clone_version_archive
+    repo_clone_version_archive
 
-######################################################################################################################
-### Expect
-pkgname="expect"
-expectver="5.45.4"
-curl -LO https://prdownloads.sourceforge.net/expect/expect"$expectver".tar.gz
-tar xf expect"$expectver".tar.gz
-rm expect"$expectver".tar.gz
-chown -R root:root expect"$expectver"
-mv expect"$expectver" expect-"$expectver"
-if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
-    tar --zstd -cf expect-"$expectver".tar.zst expect-"$expectver"
-else
-    XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
-fi
+    ######################################################################################################################
+    ### Expect
+    pkgname="expect"
+    expectver="5.45.4"
+    curl -LO https://prdownloads.sourceforge.net/expect/expect"$expectver".tar.gz
+    tar xf expect"$expectver".tar.gz
+    rm expect"$expectver".tar.gz
+    chown -R root:root expect"$expectver"
+    mv expect"$expectver" expect-"$expectver"
+    if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
+        tar --zstd -cf expect-"$expectver".tar.zst expect-"$expectver"
+    else
+        XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
+    fi
 
-latest_ver="$expectver"
-latest_commit_id="$expectver"
+    latest_ver="$expectver"
+    latest_commit_id="$expectver"
 
-check_for_repo_and_create
-version_details
+    check_for_repo_and_create
+    version_details
 
-######################################################################################################################
-### DejaGNU
-pkgname="dejagnu"
-pkggit="https://https.git.savannah.gnu.org/git/dejagnu.git refs/tags/dejagnu-[0-9.]*"
-gitdepth="--depth=1"
+    ######################################################################################################################
+    ### DejaGNU
+    pkgname="dejagnu"
+    pkggit="https://https.git.savannah.gnu.org/git/dejagnu.git refs/tags/dejagnu-[0-9.]*"
+    gitdepth="--depth=1"
 
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "dejagnu-[0-9](\.[0-9]+)+-release$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|dejagnu-||" -e "s|-release||")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
+    ### Get version info from git remote
+    # shellcheck disable=SC2086
+    latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "dejagnu-[0-9](\.[0-9]+)+-release$" | tail -n 1)"
+    latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|dejagnu-||" -e "s|-release||")"
+    latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-repo_clone_version_archive
+    repo_clone_version_archive
 fi
 
 ######################################################################################################################
@@ -913,7 +900,6 @@ check_for_repo_and_create
 wget https://ftp.gnu.org/gnu/automake/automake-"$latest_ver".tar.xz
 
 version_details
-
 
 find "$UNY/sources" -maxdepth 1 -mindepth 1 -type d ! -name unygit -exec rm -rf {} +
 echo "Source collection complete in $UNY/sources"
