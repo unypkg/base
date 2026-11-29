@@ -244,11 +244,11 @@ pkgname="gcc"
 unpack_cd
 
 ### Additional packages
-tar -xf ../mpfr-*.tar.xz
+tar --auto-compress -xf ../mpfr-*.tar.*
 mv -v mpfr-* mpfr
-tar -xf ../gmp-*.tar.xz
+tar --auto-compress -xf ../gmp-*.tar.*
 mv -v gmp-* gmp
-tar -xf ../mpc-*.tar.xz
+tar --auto-compress -xf ../mpc-*.tar.*
 mv -v mpc-* mpc
 
 case $(uname -m) in
@@ -708,11 +708,11 @@ pkgname="gcc"
 unpack_cd
 
 ### Additional packages
-tar -xf ../mpfr-*.tar.xz
+tar --auto-compress -xf ../mpfr-*.tar.*
 mv -v mpfr-* mpfr
-tar -xf ../gmp-*.tar.xz
+tar --auto-compress -xf ../gmp-*.tar.*
 mv -v gmp-* gmp
-tar -xf ../mpc-*.tar.xz
+tar --auto-compress -xf ../mpc-*.tar.*
 mv -v mpc-* mpc
 
 case $(uname -m) in
