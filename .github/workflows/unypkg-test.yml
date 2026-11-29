@@ -108,7 +108,7 @@ jobs:
       - name: Restore sources from cache
         uses: actions/cache/restore@v6
         with:
-          path: _sources
+          path: _sources_cache/sources
           key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
           fail-on-cache-miss: true
 
@@ -116,7 +116,7 @@ jobs:
         run: |
           mkdir -p "$PWD/artifacts"
           sudo mkdir -p /uny/sources
-          sudo mv "$PWD/_sources"/* /uny/sources/
+          sudo mv "$PWD/_sources_cache/sources"/* /uny/sources/
           chmod +x unypkg-base-1-stage1.bash
           sudo -E env \
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
@@ -152,7 +152,7 @@ jobs:
       - name: Restore sources from cache
         uses: actions/cache/restore@v6
         with:
-          path: _sources
+          path: _sources_cache/sources
           key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
           fail-on-cache-miss: true
 
@@ -174,7 +174,7 @@ jobs:
           sudo -E env \
             UNY_UNYPKG_DIR="$PWD/_unypkg" \
             UNY_ARTIFACT_DIR="$PWD/artifacts" \
-            UNY_SOURCES_DIR="$PWD/_sources" \
+            UNY_SOURCES_DIR="$PWD/_sources_cache/sources" \
             UNY_STAGE1_ARCHIVE="$STAGE1_ARCHIVE" \
             ./unypkg-base-2-stage2.bash
 
