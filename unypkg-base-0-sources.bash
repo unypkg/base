@@ -724,7 +724,12 @@ latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E 
 latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3)"
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
-repo_clone_version_archive "autoreconf -i"
+check_for_repo_and_create
+
+rm -f mpc-*.tar.zst
+wget https://ftp.gnu.org/gnu/mpc/mpc-"$latest_ver".tar.xz
+
+version_details
 
 ######################################################################################################################
 ### Attr
