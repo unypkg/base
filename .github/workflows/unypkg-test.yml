@@ -120,7 +120,8 @@ jobs:
 
       - name: Run Stage 1 (isolated test mode)
         run: |
-          mkdir -p "$PWD/artifacts" /uny/sources
+          mkdir -p "$PWD/artifacts"
+          sudo mkdir -p /uny/sources
           sudo mv "$PWD/_sources"/* /uny/sources/
           chmod +x unypkg-base-1-stage1.bash
           sudo -E env \
