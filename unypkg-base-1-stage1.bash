@@ -481,7 +481,8 @@ unpack_cd
 
 ./configure --prefix=/usr \
     --host="$UNY_TGT" \
-    --build=$(./build-aux/config.guess)
+    gl_cv_func_strcasecmp_works=yes \
+    --build="$(./build-aux/config.guess)"
 
 make -j"$(nproc)"
 make DESTDIR=$UNY install
@@ -559,7 +560,8 @@ unpack_cd
 
 ./configure --prefix=/usr \
     --host="$UNY_TGT" \
-    --build=$(./build-aux/config.guess)
+    gl_cv_func_strcasecmp_works=yes \
+    --build="$(./build-aux/config.guess)"
 
 make -j"$(nproc)"
 make DESTDIR=$UNY install
