@@ -67,6 +67,27 @@ curl() {
     command curl -4 --connect-timeout 15 --speed-time 30 --speed-limit 1024 --retry 4 --retry-delay 2 "$@"
 }
 
+# Retry transient git ls-remote / git clone errors (e.g. Savannah HTTP 500)
+git() {
+    case "${1:-}" in
+    ls-remote | clone)
+        local attempt rc=0
+        for attempt in 1 2 3 4 5; do
+            if command git "$@"; then
+                return 0
+            fi
+            rc=$?
+            echo "git $1 failed (attempt $attempt/5), retrying in 4s..." >&2
+            sleep 4
+        done
+        return "$rc"
+        ;;
+    *)
+        command git "$@"
+        ;;
+    esac
+}
+
 uny_src_cached() {
     if [[ -f "vdet-${pkgname}" ]]; then
         local cached_ver cached_cid
