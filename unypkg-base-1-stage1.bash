@@ -679,8 +679,8 @@ pkgname="zstd"
 
 unpack_cd
 
-make CC="$UNY_TGT-gcc" prefix=/usr -j"$(nproc)"
-make prefix=/usr DESTDIR="$UNY" install
+make CC="$UNY_TGT-gcc" HAVE_ZLIB=0 HAVE_LZMA=0 HAVE_LZ4=0 prefix=/usr -j"$(nproc)"
+make HAVE_ZLIB=0 HAVE_LZMA=0 HAVE_LZ4=0 prefix=/usr DESTDIR="$UNY" install
 
 cleanup
 
