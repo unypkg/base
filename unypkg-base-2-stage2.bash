@@ -472,11 +472,11 @@ get_include_paths_temp
 ####################################################
 ### Start of individual build script
 
-make prefix=/uny/pkg/"$pkgname"/"$pkgver" -j"$(nproc)"
+make prefix=/uny/pkg/"$pkgname"/"$pkgver" LDFLAGS="$LDFLAGS" -j"$(nproc)"
 if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
     LD_LIBRARY_PATH="$build_deps/lib" make check -j"$(nproc)"
 fi
-make prefix=/uny/pkg/"$pkgname"/"$pkgver" install
+make prefix=/uny/pkg/"$pkgname"/"$pkgver" LDFLAGS="$LDFLAGS" install
 
 ####################################################
 ### End of individual build script
@@ -1069,12 +1069,12 @@ unset LD_RUN_PATH
 
 sed -i '/install -m.*STA/d' libcap/Makefile
 
-make prefix=/uny/pkg/"$pkgname"/"$pkgver" lib=lib -j"$(nproc)"
+make prefix=/uny/pkg/"$pkgname"/"$pkgver" lib=lib LDFLAGS="$LDFLAGS" -j"$(nproc)"
 if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
     LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" test
 fi
 
-make prefix=/uny/pkg/"$pkgname"/"$pkgver" lib=lib install
+make prefix=/uny/pkg/"$pkgname"/"$pkgver" lib=lib LDFLAGS="$LDFLAGS" install
 
 ####################################################
 ### End of individual build script
