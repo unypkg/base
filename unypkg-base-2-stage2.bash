@@ -115,7 +115,7 @@ elif [[ "${UNY_TEST_MODE:-yes}" == "yes" ]]; then
 else
     stage1_release_url="$(curl -Ls -o /dev/null -w "%{url_effective}" https://github.com/unypkg/stage1/releases/latest)"
     stage1_download_url="$(echo "$stage1_release_url" | sed -e "s|/tag/|/download/|" -e "s|\([^/]*$\)|\1/\1.tar.xz|")"
-    stage1_filename="$(echo "$stage1_release_url" | sed -e "s|.*/\([^/]*$\)|\1.tar.xz|")"
+    stage1_filename="${stage1_release_url##*/}.tar.xz"
     wget -q "$stage1_download_url"
     tar xf "$stage1_filename"
     rm "$stage1_filename"
