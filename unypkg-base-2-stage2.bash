@@ -1309,7 +1309,7 @@ cleanup_verbose_off_timing_end
 pkgname="bison"
 
 version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc m4 gettext
+get_env_var_values glibc linux-api-headers gcc m4 gettext ncurses
 get_include_paths
 
 ####################################################
