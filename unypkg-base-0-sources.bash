@@ -608,24 +608,6 @@ latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 repo_clone_version_archive
 
 ######################################################################################################################
-### Patchelf
-pkgname="patchelf"
-pkggit="https://github.com/NixOS/patchelf.git refs/tags/[0-9.]*"
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "[0-9]+(\.[0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3)"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-check_for_repo_and_create
-
-wget https://github.com/NixOS/patchelf/releases/download/"$latest_ver"/patchelf-"$latest_ver".tar.gz
-
-version_details
-
-######################################################################################################################
 ### Readline
 pkgname="readline"
 pkggit="https://https.git.savannah.gnu.org/git/readline.git refs/tags/readline-[0-9.]*"

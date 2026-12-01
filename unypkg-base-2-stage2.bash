@@ -26,7 +26,7 @@ if [[ $EUID -gt 0 ]]; then
     exit 1
 fi
 
-apt update && apt install -y gh git zstd patchelf
+apt update && apt install -y gh git zstd
 
 ### Getting Variables from files / environment
 [[ -f UNY_AUTO_PAT ]] && UNY_AUTO_PAT="$(cat UNY_AUTO_PAT)"
@@ -357,29 +357,6 @@ make headers
 find usr/include -type f ! -name '*.h' -delete
 mkdir -pv /uny/pkg/"$pkgname"/"$pkgver"
 cp -rv usr/include /uny/pkg/"$pkgname"/"$pkgver"
-
-####################################################
-### End of individual build script
-
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
-
-######################################################################################################################
-### Patchelf
-pkgname="patchelf"
-
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc
-get_include_paths_temp
-
-####################################################
-### Start of individual build script
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
-
-make -j"$(nproc)"
-make install
 
 ####################################################
 ### End of individual build script
@@ -1945,27 +1922,14 @@ EOF
 
 set -vx
 
-# Normalize RPATH and PT_INTERP across all packages using host patchelf (covers packages built before patchelf, e.g. glibc)
-glibc_ld="$(uny_glibc_ld 2>/dev/null || true)"
+# Strip unneeded debug symbols across finalized packages (RPATHs are set at link time via GCC specs)
 for pkgdir in "$UNY"/pkg/*/*; do
     [[ -d "$pkgdir" && "$(basename "$(dirname "$pkgdir")")" != "unypkg" ]] || continue
     pkg_name="$(basename "$(dirname "$pkgdir")")"
+    [[ "$pkg_name" == "glibc" ]] && continue
     while IFS= read -r -d '' f; do
         uny_is_elf "$f" || continue
-        if [[ "$pkg_name" != "glibc" ]]; then
-            strip --strip-unneeded "$f" 2>/dev/null || true
-        fi
-        target_rpath="$(uny_relative_dep_rpath "$pkgdir" "$f")"
-        current_rpath="$(patchelf --print-rpath "$f" 2>/dev/null || true)"
-        if [[ "$current_rpath" != "$target_rpath" ]]; then
-            patchelf --set-rpath "$target_rpath" "$f" 2>/dev/null || true
-        fi
-        if [[ "$pkg_name" != "glibc" && -n "$glibc_ld" ]]; then
-            current_interp="$(patchelf --print-interpreter "$f" 2>/dev/null || true)"
-            if [[ -n "$current_interp" && "$current_interp" != "$glibc_ld" ]]; then
-                patchelf --set-interpreter "$glibc_ld" "$f" 2>/dev/null || true
-            fi
-        fi
+        strip --strip-unneeded "$f" 2>/dev/null || true
     done < <(find "$pkgdir" -path "$pkgdir/dep" -prune -o -path "$pkgdir/meta" -prune -o -type f -print0)
 done
 
