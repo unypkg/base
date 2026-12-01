@@ -209,7 +209,7 @@ source /uny/git/unypkg/fn
 
 pkgname="glibc"
 
-version_verbose_log_clean_unpack_cd
+uny_prepare_build
 
 ####################################################
 ### Start of individual build script
@@ -242,7 +242,7 @@ make install
 
 sed "s|^RTLDLIST=.*|RTLDLIST=\"/uny/pkg/$pkgname/$pkgver/lib/ld-linux-x86-64.so.2\"|" -i /uny/pkg/"$pkgname"/"$pkgver"/bin/ldd
 
-add_to_paths_files
+uny_register_paths
 
 cp -v ../nscd/nscd.conf /etc/nscd.conf
 mkdir -pv /var/cache/nscd
@@ -323,8 +323,8 @@ unset ZONEINFO
 
 ln -sfv /uny/pkg/"$pkgname"/"$pkgver"/share/zoneinfo/Europe/Berlin /etc/localtime
 
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Prepare gcc libs until replaced with gcc's below
@@ -336,15 +336,15 @@ cp -av /usr/lib/libgcc_s.so* /uny/pkg/gcc/"${gcc_ver}-1"/lib/
 
 pkgname="gcc"
 pkgver="${gcc_ver}-1"
-add_to_paths_files
+uny_register_paths
 
 ######################################################################################################################
 ### Linux API Headers
 pkgname="linux-api-headers"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -361,17 +361,17 @@ cp -rv usr/include /uny/pkg/"$pkgname"/"$pkgver"
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### zLib
 pkgname="zlib"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -391,17 +391,17 @@ rm -fv /uny/pkg/"$pkgname"/"$pkgver"/lib/libz.a
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Bzip2
 pkgname="bzip2"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -429,17 +429,17 @@ done
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### XZ
 pkgname="xz"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -457,17 +457,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Zstd
 pkgname="zstd"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers zlib xz
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib xz
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -481,16 +481,16 @@ make prefix=/uny/pkg/"$pkgname"/"$pkgver" install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### File
 pkgname="file"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers zlib bzip2 xz zstd
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib bzip2 xz zstd
 
 ####################################################
 ### Start of individual build script
@@ -506,17 +506,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Ncurses
 pkgname="ncurses"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -536,17 +536,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Readline
 pkgname="readline"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers ncurses
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers ncurses
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -568,17 +568,17 @@ make SHLIB_LIBS="-lncursesw" install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### M4
 pkgname="m4"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -594,17 +594,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Bc
 pkgname="bc"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers readline
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers readline
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -622,17 +622,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Flex
 pkgname="flex"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers m4
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers m4
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -656,9 +656,9 @@ ln -sv flex /uny/pkg/"$pkgname"/"$pkgver"/bin/lex
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
 ######################################################################################################################
@@ -666,9 +666,9 @@ if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
 pkgname="tcl"
 rm -f /sources/"$pkgname"*html.tar*
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers zlib
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -719,17 +719,17 @@ ln -sfv tclsh"$pkgshortver" /uny/pkg/"$pkgname"/"$pkgver"/bin/tclsh
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Expect
 pkgname="expect"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers tcl
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers tcl
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -764,17 +764,17 @@ fi
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### DejaGNU
 pkgname="dejagnu"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers tcl expect
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers tcl expect
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -801,18 +801,18 @@ manual_deps=("tcl" "expect")
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 fi
 
 ######################################################################################################################
 ### Binutils
 pkgname="binutils"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers zlib zstd gcc
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib zstd gcc
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -848,17 +848,17 @@ rm -fv /uny/pkg/"$pkgname"/"$pkgver"/share/man/man1/{gprofng,gp-*}.1
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### GMP
 pkgname="gmp"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc m4
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -887,17 +887,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### MPFR
 pkgname="mpfr"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gmp
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gmp
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -925,17 +925,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### MPC
 pkgname="mpc"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gmp mpfr
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gmp mpfr
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -958,17 +958,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Gettext
 pkgname="gettext"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc ncurses
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -990,17 +990,17 @@ chmod -v 0755 /uny/pkg/"$pkgname"/"$pkgver"/lib/preloadable_libintl.so
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Attr
 pkgname="attr"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gettext
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -1022,17 +1022,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Acl
 pkgname="acl"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc attr gettext
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr gettext
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -1050,17 +1050,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Libcap
 pkgname="libcap"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc attr
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -1079,17 +1079,17 @@ make prefix=/uny/pkg/"$pkgname"/"$pkgver" lib=lib install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Libxcrypt
 pkgname="libxcrypt"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -1115,17 +1115,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Pkgconf
 pkgname="pkgconf"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -1145,17 +1145,17 @@ ln -sv pkgconf.1 /uny/pkg/"$pkgname"/"$pkgver"/share/man/man1/pkg-config.1
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Shadow
 pkgname="shadow"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc attr acl libxcrypt pkgconf
-get_include_paths_temp
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr acl libxcrypt pkgconf
+uny_use_temp_headers
 
 ####################################################
 ### Start of individual build script
@@ -1188,7 +1188,7 @@ make -j"$(nproc)"
 make exec_prefix=/uny/pkg/"$pkgname"/"$pkgver" install
 make -C man install-man
 
-add_to_paths_files
+uny_register_paths
 
 pwconv
 grpconv
@@ -1200,17 +1200,17 @@ sed -i '/SHELL/s/\/bin\/bash/\/usr\/bin\/env bash/' /etc/default/useradd
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### GCC
 pkgname="gcc"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers zlib zstd gmp mpfr mpc binutils
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib zstd gmp mpfr mpc binutils
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1265,9 +1265,9 @@ echo -n "/uny/pkg/gcc/$pkgver/include:/uny/pkg/gcc/$pkgver/include/c++/$gcc_upst
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Link time library setup (v2: no global ldconfig across /uny/pkg; rely purely on $ORIGIN/../dep)
@@ -1277,9 +1277,9 @@ ln -svf /etc/ld.so.conf /uny/pkg/glibc/*/etc/ 2>/dev/null || true
 ### Sed
 pkgname="sed"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc acl attr gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc acl attr gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1300,17 +1300,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Bison
 pkgname="bison"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc m4 gettext ncurses
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4 gettext ncurses
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1328,17 +1328,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Grep
 pkgname="grep"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1358,17 +1358,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Bash
 pkgname="bash"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc ncurses readline bison
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses readline bison
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1407,9 +1407,9 @@ ln -sfv bash /bin/sh
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 EOFUNY3
 
 ######################################################################################################################
@@ -1441,9 +1441,9 @@ source /uny/git/unypkg/fn
 ### Libtool
 pkgname="libtool"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc m4
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1461,17 +1461,17 @@ rm -fv /uny/pkg/"$pkgname"/"$pkgver"/lib/libltdl.a
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Less
 pkgname="less"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc ncurses
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1487,17 +1487,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Perl
 pkgname="perl"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc zlib bzip2 libxcrypt less
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc zlib bzip2 libxcrypt less
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1534,17 +1534,17 @@ unset BUILD_ZLIB BUILD_BZIP2
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Autoconf
 pkgname="autoconf"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc m4 perl
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4 perl
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1562,17 +1562,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Automake
 pkgname="automake"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc m4 perl autoconf
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4 perl autoconf
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1594,17 +1594,17 @@ echo "/uny/pkg/*/*/share/aclocal" >"${automake_aclocal_dir[0]}"dirlist
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Coreutils
 pkgname="coreutils"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc acl attr gmp libcap gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc acl attr gmp libcap gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1640,17 +1640,17 @@ sed -i 's/"1"/"8"/' /uny/pkg/"$pkgname"/"$pkgver"/share/man/man8/chroot.8
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Diffutils
 pkgname="diffutils"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1668,17 +1668,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Gawk
 pkgname="gawk"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gmp mpfr readline gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gmp mpfr readline gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1703,17 +1703,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Findutils
 pkgname="findutils"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1735,17 +1735,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Gzip
 pkgname="gzip"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1763,17 +1763,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Make
 pkgname="make"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1795,17 +1795,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Patch
 pkgname="patch"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc attr
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1823,17 +1823,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Tar
 pkgname="tar"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc acl attr gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc acl attr gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1852,17 +1852,17 @@ make install
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 ######################################################################################################################
 ### Texinfo
 pkgname="texinfo"
 
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc ncurses perl gettext
-get_include_paths
+uny_prepare_build
+uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses perl gettext
+uny_print_include_paths
 
 ####################################################
 ### Start of individual build script
@@ -1879,9 +1879,9 @@ make TEXMF=/uny/pkg/"$pkgname"/"$pkgver"/share/texmf install-tex
 ####################################################
 ### End of individual build script
 
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
+uny_register_paths
+uny_finalize_pkg
+uny_finish_build
 
 set -vx
 ######################################################################################################################
