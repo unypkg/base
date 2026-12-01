@@ -1120,11 +1120,41 @@ dependencies_file_and_unset_vars
 cleanup_verbose_off_timing_end
 
 ######################################################################################################################
+### Pkgconf
+pkgname="pkgconf"
+
+version_verbose_log_clean_unpack_cd
+get_env_var_values glibc linux-api-headers gcc
+get_include_paths_temp
+
+####################################################
+### Start of individual build script
+
+unset LD_RUN_PATH
+
+./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
+    --disable-static \
+    --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/pkgconf
+
+make -j"$(nproc)"
+make install
+
+ln -sv pkgconf /uny/pkg/"$pkgname"/"$pkgver"/bin/pkg-config
+ln -sv pkgconf.1 /uny/pkg/"$pkgname"/"$pkgver"/share/man/man1/pkg-config.1
+
+####################################################
+### End of individual build script
+
+add_to_paths_files
+dependencies_file_and_unset_vars
+cleanup_verbose_off_timing_end
+
+######################################################################################################################
 ### Shadow
 pkgname="shadow"
 
 version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc attr acl libxcrypt
+get_env_var_values glibc linux-api-headers gcc attr acl libxcrypt pkgconf
 get_include_paths_temp
 
 ####################################################
@@ -1241,36 +1271,6 @@ cleanup_verbose_off_timing_end
 ######################################################################################################################
 ### Link time library setup (v2: no global ldconfig across /uny/pkg; rely purely on $ORIGIN/../dep)
 ln -svf /etc/ld.so.conf /uny/pkg/glibc/*/etc/ 2>/dev/null || true
-
-######################################################################################################################
-### Pkgconf
-pkgname="pkgconf"
-
-version_verbose_log_clean_unpack_cd
-get_env_var_values glibc linux-api-headers gcc
-get_include_paths
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    --disable-static \
-    --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/pkgconf
-
-make -j"$(nproc)"
-make install
-
-ln -sv pkgconf /uny/pkg/"$pkgname"/"$pkgver"/bin/pkg-config
-ln -sv pkgconf.1 /uny/pkg/"$pkgname"/"$pkgver"/share/man/man1/pkg-config.1
-
-####################################################
-### End of individual build script
-
-add_to_paths_files
-dependencies_file_and_unset_vars
-cleanup_verbose_off_timing_end
 
 ######################################################################################################################
 ### Sed
