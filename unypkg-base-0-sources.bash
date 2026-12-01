@@ -672,22 +672,24 @@ if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
     ### Expect
     pkgname="expect"
     expectver="5.45.4"
-    curl -LO https://prdownloads.sourceforge.net/expect/expect"$expectver".tar.gz
-    tar xf expect"$expectver".tar.gz
-    rm expect"$expectver".tar.gz
-    chown -R root:root expect"$expectver"
-    mv expect"$expectver" expect-"$expectver"
-    if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
-        tar --zstd -cf expect-"$expectver".tar.zst expect-"$expectver"
-    else
-        XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
-    fi
-
     latest_ver="$expectver"
     latest_commit_id="$expectver"
 
     check_for_repo_and_create
-    version_details
+    if ! uny_src_cached; then
+        curl -LO https://prdownloads.sourceforge.net/expect/expect"$expectver".tar.gz
+        tar xf expect"$expectver".tar.gz
+        rm expect"$expectver".tar.gz
+        chown -R root:root expect"$expectver"
+        mv expect"$expectver" expect-"$expectver"
+        if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
+            tar --zstd -cf expect-"$expectver".tar.zst expect-"$expectver"
+        else
+            XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
+        fi
+        rm -rf expect-"$expectver"
+        version_details
+    fi
 
     ######################################################################################################################
     ### DejaGNU
@@ -712,12 +714,12 @@ latest_pkg="$(curl -L https://ftp.gnu.org/gnu/gmp/ | tac | tac | grep -oE "gmp-.
 latest_ver="$(echo "$latest_pkg" | cut --delimiter='-' --fields=2 | sed "s|.tar.xz||")"
 latest_commit_id="$latest_ver"
 
-curl -LO https://ftp.gnu.org/gnu/gmp/"$latest_pkg"
-tar xf "$latest_pkg"
-chown -R root:root gmp-*
-
 check_for_repo_and_create
-version_details
+
+if ! uny_src_cached; then
+    wget https://ftp.gnu.org/gnu/gmp/"$latest_pkg"
+    version_details
+fi
 
 ######################################################################################################################
 ### MPFR

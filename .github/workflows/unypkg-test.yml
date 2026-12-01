@@ -7,6 +7,10 @@ on:
         description: "Run Stage 1 before Stage 2 (false reuses latest stage1-test-* from test_repo)"
         type: boolean
         default: true
+      refresh_sources:
+        description: "Re-check upstream mirrors/git for newer sources (false skips collection on cache hit)"
+        type: boolean
+        default: false
       run_tests:
         description: "Upstream make check level (no = fastest, core = glibc+binutils, yes = full LFS)"
         type: choice
@@ -72,14 +76,16 @@ jobs:
           path: _unypkg
 
       - name: Restore / save cached sources
+        id: sources-cache
         uses: actions/cache@v6
         with:
           path: _sources_cache/sources
-          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
+          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ hashFiles('unypkg-base-0-sources.bash') }}${{ inputs.refresh_sources && format('-{0}', github.run_id) || '' }}
           restore-keys: |
             uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-
 
       - name: Collect / update sources
+        if: ${{ inputs.refresh_sources || steps.sources-cache.outputs.cache-hit != 'true' }}
         run: |
           mkdir -p "$PWD/_sources_cache/sources"
           chmod +x unypkg-base-0-sources.bash
@@ -118,7 +124,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: _sources_cache/sources
-          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
+          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ hashFiles('unypkg-base-0-sources.bash') }}${{ inputs.refresh_sources && format('-{0}', github.run_id) || '' }}
           fail-on-cache-miss: true
 
       - name: Run Stage 1 (isolated test mode)
@@ -174,7 +180,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: _sources_cache/sources
-          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ github.run_id }}
+          key: uny-sources-${{ inputs.toolchain_source }}-${{ inputs.run_tests }}-${{ inputs.archive_format }}-${{ hashFiles('unypkg-base-0-sources.bash') }}${{ inputs.refresh_sources && format('-{0}', github.run_id) || '' }}
           fail-on-cache-miss: true
 
       - name: Download Stage 1 artifact (only when release publishing is off)
