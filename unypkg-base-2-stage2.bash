@@ -66,8 +66,16 @@ else
     UNY_ALLOW_REINSTALL=yes UNY_V2=yes wget -qO- "https://raw.githubusercontent.com/unypkg/unypkg/refs/heads/${UNY_UNYPKG_REF}/inst" | sh
 fi
 
+mkdir -p /uny/git/tree/tend
+if [[ -n "${UNY_TREE_DIR:-}" && -f "$UNY_TREE_DIR/tend/pollinate.sh" ]]; then
+    cp -a "$UNY_TREE_DIR/tend/pollinate.sh" /uny/git/tree/tend/pollinate.sh
+else
+    wget -qO /uny/git/tree/tend/pollinate.sh "https://raw.githubusercontent.com/unypkg/tree/refs/heads/${UNY_TREE_REF:-main}/tend/pollinate.sh"
+fi
+
 ### unypkg functions
 source /uny/git/unypkg/fn
+source /uny/git/tree/tend/pollinate.sh
 
 uny_build_date
 uny_auto_github_conf
@@ -201,6 +209,8 @@ echo -n "/uny/include${cplus_include_base[*]}:/uny/include${cplus_include_base[*
 
 # shellcheck source=/dev/null
 source /uny/git/unypkg/fn
+# shellcheck source=/dev/null
+source /uny/git/tree/tend/pollinate.sh
 # shellcheck source=/dev/null
 [[ -f /uny/build/test_env.sh ]] && source /uny/build/test_env.sh
 
@@ -1435,6 +1445,8 @@ unyc <<'EOFUNY4' || exit 1
 set -evx
 # shellcheck source=/dev/null
 source /uny/git/unypkg/fn
+# shellcheck source=/dev/null
+source /uny/git/tree/tend/pollinate.sh
 # shellcheck source=/dev/null
 [[ -f /uny/build/test_env.sh ]] && source /uny/build/test_env.sh
 

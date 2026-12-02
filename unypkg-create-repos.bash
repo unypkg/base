@@ -29,6 +29,9 @@ set -xv
 wget -qO- uny.nu/pkg | sh -s
 ### unypkg functions
 source /uny/pkg/unypkg/fn
+mkdir -p /uny/git/tree/tend
+wget -qO /uny/git/tree/tend/pollinate.sh "https://raw.githubusercontent.com/unypkg/tree/refs/heads/${UNY_TREE_REF:-main}/tend/pollinate.sh"
+source /uny/git/tree/tend/pollinate.sh
 
 uny_auto_github_conf
 

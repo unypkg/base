@@ -34,7 +34,17 @@ if [[ ! -f /uny/git/unypkg/fn ]]; then
     fi
 fi
 
+if [[ ! -f /uny/git/tree/tend/pollinate.sh ]]; then
+    mkdir -p /uny/git/tree/tend
+    if [[ -n "${UNY_TREE_DIR:-}" && -f "$UNY_TREE_DIR/tend/pollinate.sh" ]]; then
+        cp -a "$UNY_TREE_DIR/tend/pollinate.sh" /uny/git/tree/tend/pollinate.sh
+    else
+        command wget -qO /uny/git/tree/tend/pollinate.sh "https://raw.githubusercontent.com/unypkg/tree/refs/heads/${UNY_TREE_REF:-main}/tend/pollinate.sh"
+    fi
+fi
+
 source /uny/git/unypkg/fn
+source /uny/git/tree/tend/pollinate.sh
 # fn enables nullglob, which would strip unquoted git ls-remote refspec globs (e.g. refs/tags/v1.4*)
 shopt -u nullglob
 

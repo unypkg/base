@@ -68,8 +68,16 @@ else
     UNY_ALLOW_REINSTALL=yes UNY_V2=yes wget -qO- "https://raw.githubusercontent.com/unypkg/unypkg/refs/heads/${UNY_UNYPKG_REF}/inst" | sh
 fi
 
+mkdir -p /uny/git/tree/tend
+if [[ -n "${UNY_TREE_DIR:-}" && -f "$UNY_TREE_DIR/tend/pollinate.sh" ]]; then
+    cp -a "$UNY_TREE_DIR/tend/pollinate.sh" /uny/git/tree/tend/pollinate.sh
+else
+    wget -qO /uny/git/tree/tend/pollinate.sh "https://raw.githubusercontent.com/unypkg/tree/refs/heads/${UNY_TREE_REF:-main}/tend/pollinate.sh"
+fi
+
 ### unypkg functions
 source /uny/git/unypkg/fn
+source /uny/git/tree/tend/pollinate.sh
 
 # Prevent 15-minute wget read stalls and route ftp.gnu.org through ftpmirror.gnu.org
 wget() {
@@ -180,6 +188,7 @@ set -evx
 ### Functions
 
 source /uny/git/unypkg/fn
+source /uny/git/tree/tend/pollinate.sh
 
 ######################################################################################################################
 ######################################################################################################################
@@ -201,6 +210,7 @@ CONFIG_SITE=$UNY/usr/share/config.site
 export UNY LC_ALL UNY_TGT PATH CONFIG_SITE
 MAKEFLAGS="-j$(nproc)"
 source /uny/git/unypkg/fn
+source /uny/git/tree/tend/pollinate.sh
 EOF
 EOFUNY
 
@@ -897,6 +907,8 @@ chmod -v 600 /var/log/btmp
 
 # shellcheck source=/dev/null
 source /uny/git/unypkg/fn
+# shellcheck source=/dev/null
+source /uny/git/tree/tend/pollinate.sh
 
 ######################################################################################################################
 ### Gettext
