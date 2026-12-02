@@ -343,7 +343,7 @@ uny_register_paths
 pkgname="linux-api-headers"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc
+uny_stage_build_deps "$pkgname" glibc
 uny_print_include_paths
 
 ####################################################
@@ -370,7 +370,7 @@ uny_finish_build
 pkgname="zlib"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_stage_build_deps "$pkgname" glibc linux-api-headers
 uny_use_temp_headers
 
 ####################################################
@@ -400,7 +400,7 @@ uny_finish_build
 pkgname="bzip2"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_stage_build_deps "$pkgname" glibc linux-api-headers
 uny_use_temp_headers
 
 ####################################################
@@ -438,7 +438,7 @@ uny_finish_build
 pkgname="xz"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_stage_build_deps "$pkgname" glibc linux-api-headers
 uny_use_temp_headers
 
 ####################################################
@@ -466,7 +466,7 @@ uny_finish_build
 pkgname="zstd"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib xz
+uny_stage_build_deps "$pkgname" glibc linux-api-headers zlib xz
 uny_use_temp_headers
 
 ####################################################
@@ -490,7 +490,7 @@ uny_finish_build
 pkgname="file"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib bzip2 xz zstd
+uny_stage_build_deps "$pkgname" glibc linux-api-headers zlib bzip2 xz zstd
 
 ####################################################
 ### Start of individual build script
@@ -515,7 +515,7 @@ uny_finish_build
 pkgname="ncurses"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_stage_build_deps "$pkgname" glibc linux-api-headers
 uny_use_temp_headers
 
 ####################################################
@@ -545,7 +545,7 @@ uny_finish_build
 pkgname="readline"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers ncurses
+uny_stage_build_deps "$pkgname" glibc linux-api-headers ncurses
 uny_use_temp_headers
 
 ####################################################
@@ -577,7 +577,7 @@ uny_finish_build
 pkgname="m4"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers
+uny_stage_build_deps "$pkgname" glibc linux-api-headers
 uny_use_temp_headers
 
 ####################################################
@@ -603,7 +603,7 @@ uny_finish_build
 pkgname="bc"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers readline
+uny_stage_build_deps "$pkgname" glibc linux-api-headers readline
 uny_use_temp_headers
 
 ####################################################
@@ -631,7 +631,7 @@ uny_finish_build
 pkgname="flex"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers m4
+uny_stage_build_deps "$pkgname" glibc linux-api-headers m4
 uny_use_temp_headers
 
 ####################################################
@@ -667,7 +667,7 @@ pkgname="tcl"
 rm -f /sources/"$pkgname"*html.tar*
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib
+uny_stage_build_deps "$pkgname" glibc linux-api-headers zlib
 uny_use_temp_headers
 
 ####################################################
@@ -728,7 +728,7 @@ uny_finish_build
 pkgname="expect"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers tcl
+uny_stage_build_deps "$pkgname" glibc linux-api-headers tcl
 uny_use_temp_headers
 
 ####################################################
@@ -773,7 +773,7 @@ uny_finish_build
 pkgname="dejagnu"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers tcl expect
+uny_stage_build_deps "$pkgname" glibc linux-api-headers tcl expect
 uny_use_temp_headers
 
 ####################################################
@@ -811,7 +811,7 @@ fi
 pkgname="binutils"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib zstd gcc
+uny_stage_build_deps "$pkgname" glibc linux-api-headers zlib zstd gcc
 uny_use_temp_headers
 
 ####################################################
@@ -857,7 +857,7 @@ uny_finish_build
 pkgname="gmp"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4
 uny_use_temp_headers
 
 ####################################################
@@ -896,7 +896,7 @@ uny_finish_build
 pkgname="mpfr"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gmp
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gmp
 uny_use_temp_headers
 
 ####################################################
@@ -934,7 +934,7 @@ uny_finish_build
 pkgname="mpc"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gmp mpfr
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gmp mpfr
 uny_use_temp_headers
 
 ####################################################
@@ -967,7 +967,7 @@ uny_finish_build
 pkgname="gettext"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses
 uny_use_temp_headers
 
 ####################################################
@@ -999,7 +999,7 @@ uny_finish_build
 pkgname="attr"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
 uny_use_temp_headers
 
 ####################################################
@@ -1031,7 +1031,7 @@ uny_finish_build
 pkgname="acl"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc attr gettext
 uny_use_temp_headers
 
 ####################################################
@@ -1059,7 +1059,7 @@ uny_finish_build
 pkgname="libcap"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc attr
 uny_use_temp_headers
 
 ####################################################
@@ -1088,7 +1088,7 @@ uny_finish_build
 pkgname="libxcrypt"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_use_temp_headers
 
 ####################################################
@@ -1124,7 +1124,7 @@ uny_finish_build
 pkgname="pkgconf"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_use_temp_headers
 
 ####################################################
@@ -1154,7 +1154,7 @@ uny_finish_build
 pkgname="shadow"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr acl libxcrypt pkgconf
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc attr acl libxcrypt pkgconf
 uny_use_temp_headers
 
 ####################################################
@@ -1209,7 +1209,7 @@ uny_finish_build
 pkgname="gcc"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers zlib zstd gmp mpfr mpc binutils
+uny_stage_build_deps "$pkgname" glibc linux-api-headers zlib zstd gmp mpfr mpc binutils
 uny_print_include_paths
 
 ####################################################
@@ -1278,7 +1278,7 @@ ln -svf /etc/ld.so.conf /uny/pkg/glibc/*/etc/ 2>/dev/null || true
 pkgname="sed"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc acl attr gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gettext
 uny_print_include_paths
 
 ####################################################
@@ -1309,7 +1309,7 @@ uny_finish_build
 pkgname="bison"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4 gettext ncurses
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4 gettext ncurses
 uny_print_include_paths
 
 ####################################################
@@ -1337,7 +1337,7 @@ uny_finish_build
 pkgname="grep"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
 uny_print_include_paths
 
 ####################################################
@@ -1367,7 +1367,7 @@ uny_finish_build
 pkgname="bash"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses readline bison
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses readline bison
 uny_print_include_paths
 
 ####################################################
@@ -1442,7 +1442,7 @@ source /uny/git/unypkg/fn
 pkgname="libtool"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4
 uny_print_include_paths
 
 ####################################################
@@ -1470,7 +1470,7 @@ uny_finish_build
 pkgname="less"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses
 uny_print_include_paths
 
 ####################################################
@@ -1496,7 +1496,7 @@ uny_finish_build
 pkgname="perl"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc zlib bzip2 libxcrypt less
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc zlib bzip2 libxcrypt less
 uny_print_include_paths
 
 ####################################################
@@ -1543,7 +1543,7 @@ uny_finish_build
 pkgname="autoconf"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4 perl
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4 perl
 uny_print_include_paths
 
 ####################################################
@@ -1571,7 +1571,7 @@ uny_finish_build
 pkgname="automake"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc m4 perl autoconf
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4 perl autoconf
 uny_print_include_paths
 
 ####################################################
@@ -1603,7 +1603,7 @@ uny_finish_build
 pkgname="coreutils"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc acl attr gmp libcap gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gmp libcap gettext
 uny_print_include_paths
 
 ####################################################
@@ -1649,7 +1649,7 @@ uny_finish_build
 pkgname="diffutils"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
 uny_print_include_paths
 
 ####################################################
@@ -1677,7 +1677,7 @@ uny_finish_build
 pkgname="gawk"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gmp mpfr readline gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gmp mpfr readline gettext
 uny_print_include_paths
 
 ####################################################
@@ -1712,7 +1712,7 @@ uny_finish_build
 pkgname="findutils"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
 uny_print_include_paths
 
 ####################################################
@@ -1744,7 +1744,7 @@ uny_finish_build
 pkgname="gzip"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_print_include_paths
 
 ####################################################
@@ -1772,7 +1772,7 @@ uny_finish_build
 pkgname="make"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
 uny_print_include_paths
 
 ####################################################
@@ -1804,7 +1804,7 @@ uny_finish_build
 pkgname="patch"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc attr
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc attr
 uny_print_include_paths
 
 ####################################################
@@ -1832,7 +1832,7 @@ uny_finish_build
 pkgname="tar"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc acl attr gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gettext
 uny_print_include_paths
 
 ####################################################
@@ -1861,7 +1861,7 @@ uny_finish_build
 pkgname="texinfo"
 
 uny_prepare_build
-uny_stage_build_deps \"\$pkgname\" glibc linux-api-headers gcc ncurses perl gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses perl gettext
 uny_print_include_paths
 
 ####################################################
