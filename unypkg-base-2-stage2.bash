@@ -1397,11 +1397,12 @@ make install
 
 ln -sv bash /uny/pkg/"$pkgname"/"$pkgver"/bin/sh
 
-tee /bin/bash <<'EOF'
+tee /bin/bash.tmp <<'EOF'
 #!/usr/bin/env bash 
 exec bash "$@"
 EOF
-chmod +x /bin/bash
+chmod +x /bin/bash.tmp
+mv -f /bin/bash.tmp /bin/bash
 ln -sfv bash /bin/sh
 
 ####################################################
