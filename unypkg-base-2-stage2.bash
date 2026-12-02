@@ -1841,6 +1841,12 @@ uny_print_include_paths
 
 unset LD_RUN_PATH
 
+# Avoid conflict between tar 1.35 static helpers and acl 2.4.0 sys/acl.h declarations
+sed -e 's/\bacl_get_file_at\b/tar_acl_get_file_at/g' \
+    -e 's/\bacl_set_file_at\b/tar_acl_set_file_at/g' \
+    -e 's/\bacl_delete_def_file_at\b/tar_acl_delete_def_file_at/g' \
+    -i src/xattrs.c
+
 FORCE_UNSAFE_CONFIGURE=1 \
     ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
 
