@@ -632,91 +632,6 @@ latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 repo_clone_version_archive
 
 ######################################################################################################################
-### Bc
-pkgname="bc"
-pkggit="https://github.com/gavinhoward/bc.git refs/tags/[0-9.]*"
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "[0-9]([.0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3)"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-repo_clone_version_archive
-
-######################################################################################################################
-### Flex
-pkgname="flex"
-pkggit="https://github.com/westes/flex.git refs/tags/v[0-9.]*"
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "v[0-9]([.0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-check_for_repo_and_create
-
-wget https://github.com/westes/flex/releases/download/v"$latest_ver"/flex-"$latest_ver".tar.gz
-
-version_details
-
-if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
-    ######################################################################################################################
-    ### Tcl
-    pkgname="tcl"
-    pkggit="https://github.com/tcltk/tcl.git refs/tags/core-[0-9.]*"
-    gitdepth="--depth=1"
-
-    ### Get version info from git remote
-    # shellcheck disable=SC2086
-    latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "core-[0-9](-[0-9]+)+$" | tail -n 1)"
-    latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|core-||" -e "s|-|.|g")"
-    latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-    repo_clone_version_archive
-
-    ######################################################################################################################
-    ### Expect
-    pkgname="expect"
-    expectver="5.45.4"
-    latest_ver="$expectver"
-    latest_commit_id="$expectver"
-
-    check_for_repo_and_create
-    if ! uny_src_cached; then
-        curl -LO https://prdownloads.sourceforge.net/expect/expect"$expectver".tar.gz
-        tar xf expect"$expectver".tar.gz
-        rm expect"$expectver".tar.gz
-        chown -R root:root expect"$expectver"
-        mv expect"$expectver" expect-"$expectver"
-        if [[ "${UNY_ARCHIVE_FORMAT:-zst}" == "zst" ]]; then
-            tar --zstd -cf expect-"$expectver".tar.zst expect-"$expectver"
-        else
-            XZ_OPT="--threads=0" tar -cJpf expect-"$expectver".tar.xz expect-"$expectver"
-        fi
-        rm -rf expect-"$expectver"
-        version_details
-    fi
-
-    ######################################################################################################################
-    ### DejaGNU
-    pkgname="dejagnu"
-    pkggit="https://https.git.savannah.gnu.org/git/dejagnu.git refs/tags/dejagnu-[0-9.]*"
-    gitdepth="--depth=1"
-
-    ### Get version info from git remote
-    # shellcheck disable=SC2086
-    latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "dejagnu-[0-9](\.[0-9]+)+-release$" | tail -n 1)"
-    latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed -e "s|dejagnu-||" -e "s|-release||")"
-    latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-    repo_clone_version_archive
-fi
-
-######################################################################################################################
 ### GMP
 pkgname="gmp"
 
@@ -854,6 +769,7 @@ version_details
 ### Pkg-config
 pkgname="pkgconf"
 pkggit="https://github.com/pkgconf/pkgconf refs/tags/pkgconf-[0-9.]*"
+# shellcheck disable=SC2034
 gitdepth="--depth=1"
 
 ### Get version info from git remote
@@ -863,81 +779,3 @@ latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|pkgc
 latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 
 repo_clone_version_archive "autoreconf -i"
-
-######################################################################################################################
-### Libtool
-libtool_stable_ver="$(
-    curl -L https://ftp.gnu.org/gnu/libtool/ | tac | tac | grep -oE "libtool-.*.tar.xz\"" |
-        sed -e "s|.tar.xz\"||" -e "s|libtool-||" | sort --version-sort | tail -n 1
-)"
-
-pkgname="libtool"
-pkggit="https://https.git.savannah.gnu.org/git/libtool.git refs/tags/v${libtool_stable_ver}*"
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "v[0-9]([.0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-check_for_repo_and_create
-
-wget https://ftp.gnu.org/gnu/libtool/libtool-"$latest_ver".tar.xz
-
-version_details
-
-######################################################################################################################
-### Less
-pkgname="less"
-pkggit="https://github.com/gwsw/less.git refs/tags/v[0-9.]*"
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "v[0-9]([.0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-repo_clone_version_archive "make -f Makefile.aut distfiles"
-
-######################################################################################################################
-### Autoconf
-pkgname="autoconf"
-pkggit="https://https.git.savannah.gnu.org/git/autoconf.git refs/tags/v[0-9.]*"
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "v[0-9]([.0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-check_for_repo_and_create
-
-wget https://ftp.gnu.org/gnu/autoconf/autoconf-"$latest_ver".tar.xz
-
-version_details
-
-######################################################################################################################
-### Automake
-# shellcheck disable=SC2034
-pkgname="automake"
-pkggit="https://https.git.savannah.gnu.org/git/automake.git refs/tags/v[0-9.]*"
-# shellcheck disable=SC2034
-gitdepth="--depth=1"
-
-### Get version info from git remote
-# shellcheck disable=SC2086
-latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "v[0-9]([.0-9]+)+$" | tail -n 1)"
-latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
-latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
-
-check_for_repo_and_create
-
-wget https://ftp.gnu.org/gnu/automake/automake-"$latest_ver".tar.xz
-
-version_details
-
-find "$UNY/sources" -maxdepth 1 -mindepth 1 -type d ! -name unygit -exec rm -rf {} +
-echo "Source collection complete in $UNY/sources"

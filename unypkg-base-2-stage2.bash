@@ -583,240 +583,6 @@ uny_finalize_pkg
 uny_finish_build
 
 ######################################################################################################################
-### M4
-pkgname="m4"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make check -j"$(nproc)"
-fi
-make install
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Bc
-pkgname="bc"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers readline
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-CC='gcc -std=c99' ./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" -G -O3 -r
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make test -j"$(nproc)"
-fi
-make install
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Flex
-pkgname="flex"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers m4
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-sed -i "/math.h/a #include <malloc.h>" src/flexdef.h
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/flex \
-    --disable-static
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make check -j"$(nproc)"
-fi
-make install
-
-ln -sv flex /uny/pkg/"$pkgname"/"$pkgver"/bin/lex
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-if [[ "${UNY_RUN_TESTS:-no}" != "no" ]]; then
-######################################################################################################################
-### Tcl
-pkgname="tcl"
-rm -f /sources/"$pkgname"*html.tar*
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers zlib
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-pkgshortver="$(echo "$pkgver" | sed -nre 's|^[^0-9]*(([0-9]+\.){1}[0-9]+).*|\1|p')"
-
-SRCDIR=$(pwd)
-cd unix || exit
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    --mandir=/uny/pkg/"$pkgname"/"$pkgver"/share/man
-
-make -j"$(nproc)"
-
-sed -e "s|$SRCDIR/unix|/uny/pkg/$pkgname/$pkgver/lib|" \
-    -e "s|$SRCDIR|/uny/pkg/$pkgname/$pkgver/include|" \
-    -i tclConfig.sh
-
-tdbcver="$(echo pkgs/tdbc[0-9].* | sed -nre 's/^[^0-9]*(([0-9]+\.)*[0-9]+).*/\1/p')"
-
-sed -e "s|$SRCDIR/unix/pkgs/tdbc$tdbcver|/uny/pkg/$pkgname/$pkgver/lib/tdbc$tdbcver|" \
-    -e "s|$SRCDIR/pkgs/tdbc$tdbcver/generic|/uny/pkg/$pkgname/$pkgver/include|" \
-    -e "s|$SRCDIR/pkgs/tdbc$tdbcver/library|/uny/pkg/$pkgname/$pkgver/lib/tcl$pkgshortver|" \
-    -e "s|$SRCDIR/pkgs/tdbc$tdbcver|/uny/pkg/$pkgname/$pkgver/include|" \
-    -i pkgs/tdbc"$tdbcver"/tdbcConfig.sh
-
-itclver="$(echo pkgs/itcl[0-9].* | sed -nre 's/^[^0-9]*(([0-9]+\.)*[0-9]+).*/\1/p')"
-
-sed -e "s|$SRCDIR/unix/pkgs/itcl$itclver|/uny/pkg/$pkgname/$pkgver/lib/itcl$itclver|" \
-    -e "s|$SRCDIR/pkgs/itcl$itclver/generic|/uny/pkg/$pkgname/$pkgver/include|" \
-    -e "s|$SRCDIR/pkgs/itcl$itclver|/uny/pkg/$pkgname/$pkgver/include|" \
-    -i pkgs/itcl"$itclver"/itclConfig.sh
-
-unset SRCDIR
-
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" test
-fi
-make install
-
-chmod -v u+w /uny/pkg/"$pkgname"/"$pkgver"/lib/libtcl"$pkgshortver".so
-
-make install-private-headers
-
-ln -sfv tclsh"$pkgshortver" /uny/pkg/"$pkgname"/"$pkgver"/bin/tclsh
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Expect
-pkgname="expect"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers tcl
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-tcldir=(/uny/pkg/tcl/*)
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    --with-tcl="${tcldir[*]}"/lib \
-    --enable-shared \
-    --mandir=/uny/pkg/"$pkgname"/"$pkgver"/share/man \
-    --with-tclinclude="${tcldir[*]}"/include
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make test -j"$(nproc)"
-fi
-make install
-
-ln -svf expect"${pkgver%-*}"/libexpect"${pkgver%-*}".so /uny/pkg/"$pkgname"/"$pkgver"/lib
-
-tcldir1=(/uny/pkg/tcl/*/lib/tcl*.*)
-tcldir2=(/uny/pkg/tcl/*/lib/tcl*)
-ln -svf "${tcldir1[@]}" /uny/pkg/"$pkgname"/"$pkgver"/lib/
-ln -svf "${tcldir2[@]}" /uny/pkg/"$pkgname"/"$pkgver"/lib/
-
-if [[ -e /uny/pkg/tcl/*/bin/expect ]]; then
-    mv -v /uny/pkg/tcl/*/bin/expect /uny/pkg/expect/*/bin/
-fi
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### DejaGNU
-pkgname="dejagnu"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers tcl expect
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-mkdir -v build
-cd build || exit
-
-../configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
-makeinfo --html --no-split -o doc/dejagnu.html ../doc/dejagnu.texi
-makeinfo --plaintext -o doc/dejagnu.txt ../doc/dejagnu.texi
-
-make -j"$(nproc)" install
-install -v -dm755 /uny/pkg/"$pkgname"/"$pkgver"/share/doc/dejagnu
-install -v -m644 doc/dejagnu.{html,txt} /uny/pkg/"$pkgname"/"$pkgver"/share/doc/dejagnu
-
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    make -j"$(nproc)" check
-fi
-
-manual_deps=("tcl" "expect")
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-fi
-
-######################################################################################################################
 ### Binutils
 pkgname="binutils"
 
@@ -867,7 +633,7 @@ uny_finish_build
 pkgname="gmp"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_use_temp_headers
 
 ####################################################
@@ -973,43 +739,11 @@ uny_finalize_pkg
 uny_finish_build
 
 ######################################################################################################################
-### Gettext
-pkgname="gettext"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses
-uny_use_temp_headers
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    --disable-static \
-    --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/gettext
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" check
-fi
-
-make install
-chmod -v 0755 /uny/pkg/"$pkgname"/"$pkgver"/lib/preloadable_libintl.so
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
 ### Attr
 pkgname="attr"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_use_temp_headers
 
 ####################################################
@@ -1041,7 +775,7 @@ uny_finish_build
 pkgname="acl"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc attr gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc attr
 uny_use_temp_headers
 
 ####################################################
@@ -1288,7 +1022,7 @@ ln -svf /etc/ld.so.conf /uny/pkg/glibc/*/etc/ 2>/dev/null || true
 pkgname="sed"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr
 uny_print_include_paths
 
 ####################################################
@@ -1315,39 +1049,11 @@ uny_finalize_pkg
 uny_finish_build
 
 ######################################################################################################################
-### Bison
-pkgname="bison"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4 gettext ncurses
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/bison
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" check
-fi
-make install
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
 ### Grep
 pkgname="grep"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_print_include_paths
 
 ####################################################
@@ -1377,7 +1083,7 @@ uny_finish_build
 pkgname="bash"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses readline bison
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses readline
 uny_print_include_paths
 
 ####################################################
@@ -1451,172 +1157,11 @@ source /uny/git/tree/tend/pollinate.sh
 [[ -f /uny/build/test_env.sh ]] && source /uny/build/test_env.sh
 
 ######################################################################################################################
-### Libtool
-pkgname="libtool"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" -k check
-fi
-make install
-
-rm -fv /uny/pkg/"$pkgname"/"$pkgver"/lib/libltdl.a
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Less
-pkgname="less"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" --sysconfdir=/etc
-
-make -j"$(nproc)"
-
-make install
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Perl
-pkgname="perl"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc zlib bzip2 libxcrypt less
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-export BUILD_ZLIB=False
-export BUILD_BZIP2=0
-
-less_bin=(/uny/pkg/less/*/bin/less)
-
-sh Configure -des \
-    -Dprefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    -Dvendorprefix=/uny/pkg/"$pkgname"/"$pkgver" \
-    -Dprivlib=/uny/pkg/"$pkgname"/"$pkgver"/lib/perl5/core_perl \
-    -Darchlib=/uny/pkg/"$pkgname"/"$pkgver"/lib/perl5/core_perl \
-    -Dsitelib=/uny/pkg/"$pkgname"/"$pkgver"/lib/perl5/site_perl \
-    -Dsitearch=/uny/pkg/"$pkgname"/"$pkgver"/lib/perl5/site_perl \
-    -Dvendorlib=/uny/pkg/"$pkgname"/"$pkgver"/lib/perl5/vendor_perl \
-    -Dvendorarch=/uny/pkg/"$pkgname"/"$pkgver"/lib/perl5/vendor_perl \
-    -Dman1dir=/uny/pkg/"$pkgname"/"$pkgver"/share/man/man1 \
-    -Dman3dir=/uny/pkg/"$pkgname"/"$pkgver"/share/man/man3 \
-    -Dpager="${less_bin[*]} -isR" \
-    -Dldflags="$LDFLAGS" \
-    -Duseshrplib \
-    -Dusethreads
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" TEST_JOBS=$(nproc) make test_harness
-fi
-make install
-
-unset BUILD_ZLIB BUILD_BZIP2
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Autoconf
-pkgname="autoconf"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4 perl
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" check
-fi
-make install
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
-### Automake
-pkgname="automake"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc m4 perl autoconf
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-unset LD_RUN_PATH
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver" --docdir=/uny/pkg/"$pkgname"/"$pkgver"/share/doc/automake
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j$(($(nproc) > 4 ? $(nproc) : 4)) check
-fi
-make install
-
-# Link libtool m4 files
-automake_aclocal_dir=(/uny/pkg/automake/*/share/aclocal/)
-echo "/uny/pkg/*/*/share/aclocal" >"${automake_aclocal_dir[0]}"dirlist
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-######################################################################################################################
 ### Coreutils
 pkgname="coreutils"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gmp libcap gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gmp libcap
 uny_print_include_paths
 
 ####################################################
@@ -1662,7 +1207,7 @@ uny_finish_build
 pkgname="diffutils"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_print_include_paths
 
 ####################################################
@@ -1690,7 +1235,7 @@ uny_finish_build
 pkgname="gawk"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gmp mpfr readline gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gmp mpfr readline
 uny_print_include_paths
 
 ####################################################
@@ -1725,7 +1270,7 @@ uny_finish_build
 pkgname="findutils"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_print_include_paths
 
 ####################################################
@@ -1785,7 +1330,7 @@ uny_finish_build
 pkgname="make"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc
 uny_print_include_paths
 
 ####################################################
@@ -1845,7 +1390,7 @@ uny_finish_build
 pkgname="tar"
 
 uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr gettext
+uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc acl attr
 uny_print_include_paths
 
 ####################################################
@@ -1875,34 +1420,6 @@ uny_register_paths
 uny_finalize_pkg
 uny_finish_build
 
-######################################################################################################################
-### Texinfo
-pkgname="texinfo"
-
-uny_prepare_build
-uny_stage_build_deps "$pkgname" glibc linux-api-headers gcc ncurses perl gettext
-uny_print_include_paths
-
-####################################################
-### Start of individual build script
-
-./configure --prefix=/uny/pkg/"$pkgname"/"$pkgver"
-
-make -j"$(nproc)"
-if [[ "${UNY_RUN_TESTS:-no}" == "yes" ]]; then
-    LD_LIBRARY_PATH="$build_deps/lib" make -j"$(nproc)" check
-fi
-make install
-make TEXMF=/uny/pkg/"$pkgname"/"$pkgver"/share/texmf install-tex
-
-####################################################
-### End of individual build script
-
-uny_register_paths
-uny_finalize_pkg
-uny_finish_build
-
-set -vx
 ######################################################################################################################
 ######################################################################################################################
 ### System cleanup inside chroot
