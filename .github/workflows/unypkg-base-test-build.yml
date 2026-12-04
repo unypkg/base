@@ -62,6 +62,7 @@ env:
 
 jobs:
     collect-sources:
+        if: ${{ github.ref_name == 'test' }}
         runs-on: ubuntu-latest
         steps:
             - name: Checkout base (test branch)
@@ -106,7 +107,7 @@ jobs:
 
     build-stage-1:
         needs: collect-sources
-        if: ${{ inputs.run_stage1 }}
+        if: ${{ github.ref_name == 'test' && inputs.run_stage1 }}
         runs-on: ubuntu-latest
         steps:
             - name: Checkout base (test branch)
@@ -162,7 +163,7 @@ jobs:
 
     build-stage-2:
         needs: [collect-sources, build-stage-1]
-        if: ${{ always() && needs.collect-sources.result == 'success' && (needs.build-stage-1.result == 'success' || needs.build-stage-1.result == 'skipped') }}
+        if: ${{ always() && github.ref_name == 'test' && needs.collect-sources.result == 'success' && (needs.build-stage-1.result == 'success' || needs.build-stage-1.result == 'skipped') }}
         runs-on: ubuntu-latest
         steps:
             - name: Checkout base (test branch)
