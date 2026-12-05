@@ -632,6 +632,24 @@ latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
 repo_clone_version_archive
 
 ######################################################################################################################
+### Flex
+pkgname="flex"
+pkggit="https://github.com/westes/flex.git refs/tags/v[0-9.]*"
+gitdepth="--depth=1"
+
+### Get version info from git remote
+# shellcheck disable=SC2086
+latest_head="$(git ls-remote --refs --tags --sort="v:refname" $pkggit | grep -E "v[0-9]([.0-9]+)+$" | tail -n 1)"
+latest_ver="$(echo "$latest_head" | cut --delimiter='/' --fields=3 | sed "s|v||")"
+latest_commit_id="$(echo "$latest_head" | cut --fields=1)"
+
+check_for_repo_and_create
+
+wget https://github.com/westes/flex/releases/download/v"$latest_ver"/flex-"$latest_ver".tar.gz
+
+version_details
+
+######################################################################################################################
 ### GMP
 pkgname="gmp"
 

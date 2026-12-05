@@ -941,6 +941,23 @@ make install
 cleanup
 
 ######################################################################################################################
+### Flex
+
+pkgname="flex"
+
+unpack_cd
+
+./configure --prefix=/usr \
+    --disable-static
+
+make -j"$(nproc)"
+make install
+
+ln -svf flex /usr/bin/lex
+
+cleanup
+
+######################################################################################################################
 ### Perl
 
 pkgname="perl"
