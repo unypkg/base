@@ -36,7 +36,7 @@ export UNY_AUTO_PAT
 export GH_TOKEN
 
 export UNY_TEST_MODE="${UNY_TEST_MODE:-yes}"
-export UNY_TEST_REPO="${UNY_TEST_REPO:-unypkg/base-test}"
+export UNY_TEST_REPO="${UNY_TEST_REPO:-unypkg/base}"
 export UNY_ARCHIVE_FORMAT="${UNY_ARCHIVE_FORMAT:-zst}"
 export UNY_RUN_TESTS="${UNY_RUN_TESTS:-no}"
 export UNY_PUBLISH_RELEASE="${UNY_PUBLISH_RELEASE:-yes}"

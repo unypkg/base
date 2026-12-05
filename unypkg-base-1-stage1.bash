@@ -33,7 +33,7 @@ export UNY_AUTO_PAT
 export GH_TOKEN
 
 export UNY_TEST_MODE="${UNY_TEST_MODE:-yes}"
-export UNY_TEST_REPO="${UNY_TEST_REPO:-unypkg/base-test}"
+export UNY_TEST_REPO="${UNY_TEST_REPO:-unypkg/base}"
 export UNY_CREATE_REPOS="${UNY_CREATE_REPOS:-no}"
 export UNY_CHECK_NEWER="${UNY_CHECK_NEWER:-no}"
 export UNY_ARCHIVE_FORMAT="${UNY_ARCHIVE_FORMAT:-zst}"
@@ -948,7 +948,7 @@ pkgname="flex"
 unpack_cd
 
 ./configure --prefix=/usr \
-    --disable-static
+    --disable-shared
 
 make -j"$(nproc)"
 make install

@@ -27,13 +27,13 @@ on:
                     - "xz"
                 default: "zst"
             publish_test_release:
-                description: "Publish test releases ONLY to test_repo (never unypkg/base or unypkg/stage1)"
+                description: "Publish test prereleases (stage1-test-* / base-test-*) to test_repo"
                 type: boolean
                 default: true
             test_repo:
-                description: "Isolated sandbox GitHub repository for test releases"
+                description: "GitHub repository for test prereleases"
                 type: string
-                default: "unypkg/base-test"
+                default: "unypkg/base"
             unypkg_ref:
                 description: "Branch/ref of unypkg/unypkg to use for test build"
                 type: string
